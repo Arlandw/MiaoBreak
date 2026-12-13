@@ -26,10 +26,11 @@ nav div {gap:clamp(20px,3vw,48px);color:#c3cad0}
   padding:clamp(44px,6vh,80px) 0 32px;
   background:radial-gradient(ellipse at 50% 48%,#22292f,transparent 68%);
 }
-h1 {font-size:clamp(34px,4.6vw,74px);font-weight:500;letter-spacing:.23em;padding-left:.23em;line-height:1.14}
-.subtitle {margin:14px auto 0;color:#c0c8d0;font-size:15px}
-.subtitle span {margin:0 9px;color:#75828a}
-.subtitle a {color:var(--mint);margin-left:4px}
+h1 {font-size:clamp(28px,6vw,80px);font-weight:600;letter-spacing:-.045em;line-height:1.14}
+h1 span,.release,.studio {color:var(--mint)}
+.subtitle {width:min(90%,72ch);margin:14px auto 0;color:#c0c8d0;text-wrap:balance}
+.release {display:inline-block;margin-top:12px;font:14px/1.6 Consolas,monospace}
+.release:hover,.studio {text-decoration:underline;text-underline-offset:4px}
 .board {width:min(88%,1080px,112vh);margin:clamp(30px,5vh,64px) auto;position:relative}
 .board img {display:block;width:100%;height:auto;filter:drop-shadow(0 18px 16px #0007)}
 .board::after {
@@ -73,8 +74,8 @@ footer {border-top:1px solid var(--line);color:var(--muted);font-size:14px;paddi
   .external {width:auto}
   .chapter {grid-template-columns:1fr;gap:28px;padding:40px 0}
   .board {width:98%;margin:40px auto}
-  .subtitle {font-size:13px}
-  .subtitle span {margin:0 3px}
+  h1 {font-size:clamp(28px,8.5vw,48px)}
+  .subtitle {font-size:15px}
   button {min-width:78px;padding:7px 12px}
   #results div {grid-template-columns:90px 1fr}
   footer {font-size:12px}

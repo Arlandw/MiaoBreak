@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Explore the 52-key Angry Miao Hatsu layout, look up Dot shortcuts and restore MiaoBreak’s Direct Enhanced ZMK firmware.">
-  <title>AM Hatsu · MiaoBreak</title>
+  <meta name="description" content="Full ZMK firmware for both halves of the Angry Miao Hatsu. Explore the 52-key layout, remap keys in ZMK Studio over USB and download Direct Enhanced v1.0.">
+  <title>Full ZMK on the Angry Miao Hatsu · MiaoBreak</title>
   <link rel="stylesheet" href="site/style.css">
   <link rel="icon" href="site/mark.svg">
   <script defer src="site/keyboard.js"></script>
@@ -24,8 +24,9 @@
 </header>
 <main>
   <section id="keymap" aria-labelledby="title">
-    <h1 id="title">AM HATSU</h1>
-    <p class="subtitle">52-key split keyboard <span>/</span> ZMK Direct Enhanced <a href="#firmware">v1.0</a></p>
+    <h1 id="title">Full <span>ZMK</span> on the Hatsu</h1>
+    <p class="subtitle">Both halves run ZMK. Remap keys in ZMK Studio over USB or build your own firmware.</p>
+    <a class="release" href="#firmware">Direct Enhanced v1.0 ↓</a>
     <figure>
       <div class="board">
         <img src="site/hatsu.svg" alt="Angry Miao Hatsu seen from above, with two sculpted halves and vertical green light bars" width="515" height="202">
@@ -59,12 +60,15 @@
     <div>
       <small>02 / Firmware</small>
       <h2>Direct Enhanced</h2>
-      <p>The left half handles USB, Bluetooth and Studio. The right half connects wirelessly to the left.</p>
-      <p>For the 52-key Hatsu already running ZMK with the Angry Miao UF2 bootloader.</p>
+      <p>The right half connects wirelessly to the left. Use the left half to type over USB or switch between three Bluetooth devices.</p>
+      <p>This update requires a 52-key Hatsu already running ZMK with the Angry Miao UF2 bootloader.</p>
       <a class="primary" download href="site/hatsu-v1.0.zip">Download v1.0 <span>↓</span></a>
       <p class="meta">ZIP · Both halves, checker and recovery guide</p>
     </div>
     <div>
+      <details><summary>Remap keys in ZMK Studio</summary>
+        <p>Connect the left half with a USB data cable. Open <a class="studio" href="https://zmk.studio/">ZMK Studio</a>, connect to the keyboard and press Dot + U to unlock editing. Choose a layer, select a key and save your changes to the keyboard.</p>
+      </details>
       <details open><summary>Before you flash</summary>
         <p>Extract the ZIP and run <code>python -B check.py</code> inside it. This checks both files without writing to the keyboard.</p>
         <p>Both drives appear as <code>AM_HATSU</code>. Mount one at a time. Save CURRENT.UF2 and INFO_UF2.TXT privately for each side. The export can contain pairing data.</p>

@@ -1,6 +1,6 @@
-# MiaoBreak · AM Hatsu
+# MiaoBreak · Full ZMK on the Hatsu
 
-ZMK firmware, keymaps and hardware notes for the 52-key Angry Miao Hatsu.
+Both halves of the 52-key Angry Miao Hatsu run ZMK. Remap keys in [ZMK Studio](https://zmk.studio/) over USB, switch between three Bluetooth devices, or [build your own firmware](firmware/README.md).
 
 ![Hatsu split keyboard with graphite shells and mint light bars](site/hatsu.svg)
 
