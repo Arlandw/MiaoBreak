@@ -46,6 +46,27 @@ if (gallery && photos.length && controls) {
   controls.hidden = false;
 }
 
+// Without JavaScript the four links open the original PNGs directly.
+const shots = document.querySelector(".app-shots");
+if (shots) {
+  const full = shots.querySelector(".shot-image");
+  const image = full.querySelector("img");
+  const links = Array.from(shots.querySelectorAll(".shot-picker a"));
+  const buttons = links.map((link, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = link.textContent;
+    button.setAttribute("aria-pressed", String(index === 0));
+    button.onclick = () => {
+      buttons.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+      full.href = image.src = link.href;
+      image.alt = link.dataset.alt;
+    };
+    link.replaceWith(button);
+    return button;
+  });
+}
+
 // Progressive scroll-reveal for architectural sections
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const targets = document.querySelectorAll(".scene figcaption, #keymap .wrap, .chapter");
