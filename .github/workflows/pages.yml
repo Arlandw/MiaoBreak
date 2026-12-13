@@ -27,6 +27,12 @@ jobs:
         run: |
           mkdir public
           cp -R index.html site public/
+          # Keep cached HTML and its assets in sync across gallery updates.
+          for asset in site/style.css site/keyboard.js site/gallery.js; do
+            hash=$(sha256sum "$asset" | cut -c1-12)
+            sed -i "s|\"$asset\"|\"$asset?v=$hash\"|g" public/index.html
+            grep -Fq "\"$asset?v=$hash\"" public/index.html
+          done
           cp --parents hardware/*/*.html \
             hardware/Hatsu-Family/Plates/*.png \
             hardware/Horizon-Editions/*/Plates/{Rear,Rest,Signal}.png \
