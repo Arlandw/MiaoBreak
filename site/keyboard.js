@@ -49,10 +49,31 @@ const centers = [
   [[124.4,204.6,-6],[145.7,200.2,-8]], [[176.1,204.8,20],[200.6,205.5,20]],
   [[197.6,238.9,-36],[220.8,222.2,-36]], [[213,260.8,-36],[236.2,244.1,-36]]
 ];
-const buttons = document.querySelectorAll(".layers button");
+const layerGroup = document.querySelector(".layers");
+const buttons = layerGroup.querySelectorAll("button");
+let activeLayer = 0;
+let initialized = false;
+let moveTimer = null;
+
+function positionLayerPlate(index, animate) {
+  const btn = buttons[index];
+  if (!btn || !layerGroup) return;
+  layerGroup.classList.add("sliding");
+  layerGroup.style.setProperty("--tab-x", btn.offsetLeft + "px");
+  layerGroup.style.setProperty("--tab-w", btn.offsetWidth + "px");
+  if (animate) {
+    layerGroup.classList.add("moving");
+    clearTimeout(moveTimer);
+    moveTimer = setTimeout(() => layerGroup.classList.remove("moving"), 240);
+  }
+}
+
 function showLayer(index) {
+  activeLayer = index;
   buttons.forEach((button, i) => button.setAttribute("aria-pressed", i === index));
-  document.querySelector("#hint").textContent = hints[index];
+  positionLayerPlate(index, initialized);
+  const hint = document.querySelector("#hint");
+  hint.textContent = hints[index];
   const svg = document.querySelector("#legends");
   const rows = document.querySelector("#rows");
   svg.replaceChildren();
@@ -75,8 +96,17 @@ function showLayer(index) {
       svg.append(label);
     });
   });
+  if (initialized) {
+    svg.classList.remove("layer-in");
+    hint.classList.remove("hint-in");
+    void svg.getBoundingClientRect();
+    svg.classList.add("layer-in");
+    hint.classList.add("hint-in");
+  }
+  initialized = true;
   stackHalves();
 }
+addEventListener("resize", () => positionLayerPlate(activeLayer, false));
 buttons.forEach((button, index) => button.onclick = () => showLayer(index));
 document.querySelector("#show-dot").onclick = () => showLayer(2);
 
