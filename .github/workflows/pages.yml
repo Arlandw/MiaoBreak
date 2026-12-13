@@ -1,0 +1,41 @@
+name: Publish Hatsu website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Collect public website files
+        run: |
+          mkdir public
+          cp -R index.html site public/
+          cp --parents hardware/*/*.html \
+            hardware/Hatsu-Family/Plates/*.png \
+            hardware/Horizon-Editions/*/Plates/{Rear,Rest,Signal}.png \
+            docs/nRF52840_Microcontroller/img/swd.jpg \
+            docs/BFWH_AW20216S_LED_Driver/img/spi.jpg \
+            docs/CW2015_Fuel_Gauge/img/i2c.jpg \
+            firmware/releases/v1.0/README.md public/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+      - id: deploy
+        uses: actions/deploy-pages@v5
