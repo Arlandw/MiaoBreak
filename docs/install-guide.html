@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Complete visual guide to opening the Angry Miao Hatsu, flashing the open UF2 bootloader over SWD, and installing full ZMK firmware.">
+<meta name="description" content="Illustrated instructions for installing ZMK on a factory Angry Miao Hatsu and updating an existing ZMK installation over USB.">
 <title>Install ZMK on the Angry Miao Hatsu · MiaoBreak</title>
 <style>
   :root {
@@ -848,11 +848,11 @@ MiaoBreak</a>
     <div class="wrap">
       <div class="intro">
         <small>AM Hatsu &nbsp; / &nbsp; Conversion Manual</small>
-        <h1 id="title">Open &amp; Flash <span>ZMK</span><br>on the Hatsu.</h1>
-        <p>Step-by-step disassembly, zero-soldering ST-Link wiring, and full ZMK installation for both halves. Click any plate to zoom.</p>
+        <h1 id="title">Install <span>ZMK</span><br>on the Hatsu</h1>
+        <p>The first installation requires opening both halves and connecting an ST-Link programmer. No soldering is required. Select any photo to enlarge it.</p>
         <div class="hero-actions">
-          <a class="primary" href="#tools">Begin conversion <span aria-hidden="true">↓</span></a>
-          <a class="ghost-link" href="#ai-agent">Or let your AI agent run it →</a>
+          <a class="primary" href="#tools">Check the tools <span aria-hidden="true">↓</span></a>
+          <a class="ghost-link" href="#ai-agent">Optional setup prompts →</a>
         </div>
       </div>
       <div class="product" aria-hidden="true">
@@ -876,16 +876,16 @@ MiaoBreak</a>
   <div class="notice-band">
     <div class="wrap notice-grid">
       <div class="notice-cell">
-        <strong style="color:var(--red);"><span class="dot red"></span>One-way factory erase</strong>
-        <p>Installing the open UF2 bootloader permanently erases stock Angry Miao firmware. There is no factory restore image.</p>
+        <strong style="color:var(--red);"><span class="dot red"></span>Permanent factory erase</strong>
+        <p>Installing the UF2 bootloader permanently erases the original Angry Miao firmware. There is no factory restore image.</p>
       </div>
       <div class="notice-cell">
         <strong style="color:var(--amber);"><span class="dot amber"></span>Already running ZMK?</strong>
-        <p>Do <strong>not</strong> open your Hatsu and do <strong>not</strong> run <code>flash.bat</code> / <code>flash.sh</code>. Jump straight to <a href="#part7">08 / Future USB Updates</a>.</p>
+        <p>Leave the case closed. <strong>Do not run <code>flash.bat</code> or <code>flash.sh</code>.</strong> Go to <a href="#part7">Step 08, USB updates</a>.</p>
       </div>
       <div class="notice-cell">
-        <strong style="color:var(--mint);"><span class="dot mint"></span>Open once, USB forever</strong>
-        <p>Stock Hatsu enforces ECDSA-P256 signed DFU, so SWD is needed once. After installing <code>AM_HATSU</code>, all updates are USB-C only.</p>
+        <strong style="color:var(--mint);"><span class="dot mint"></span>Why you need a programmer</strong>
+        <p>The factory bootloader only accepts signed updates. Use SWD to install the <code>AM_HATSU</code> bootloader once on each half. Future updates use USB-C.</p>
       </div>
     </div>
   </div>
@@ -894,8 +894,8 @@ MiaoBreak</a>
   <section class="wrap chapter" id="tools">
     <div class="chapter-aside">
       <small class="eyebrow">00 / Hardware</small>
-      <h2>Shopping list</h2>
-      <p>Gather everything on a clean desk mat before removing a single screw. Total cost is ~$15–$25 if you already own a small Phillips driver.</p>
+      <h2>Tools and supplies</h2>
+      <p>Allow about $15–$25 for supplies if you already have a small Phillips screwdriver. Work on a clean mat so you can keep track of the screws.</p>
       <p class="disclosure">Disclosure: As an Amazon Associate I earn from qualifying purchases.</p>
     </div>
     <div class="chapter-main">
@@ -928,12 +928,12 @@ MiaoBreak</a>
             </tr>
             <tr>
               <td><strong>1–2 USB-C DATA Cables</strong></td>
-              <td><strong>Must transfer data, not charge-only.</strong> Test with a phone or drive first.</td>
+              <td><strong>Use a data cable.</strong> Check that you can transfer files with a phone or external drive.</td>
               <td><a class="amz-btn" data-amazon="1" href="https://www.amazon.com/s?k=Anker+USB+C+data+cable+2+pack&tag=arland04-20" target="_blank" rel="sponsored noopener noreferrer">Amazon ↗</a></td>
             </tr>
             <tr>
               <td><strong>PC (Windows, macOS, or Linux)</strong></td>
-              <td>Runs OpenOCD (Step 02) — or let your AI agent handle all commands below.</td>
+              <td>You’ll use this computer to run OpenOCD in Step 02.</td>
               <td>—</td>
             </tr>
           </tbody>
@@ -946,17 +946,17 @@ MiaoBreak</a>
   <section class="wrap chapter" id="ai-agent">
     <div class="chapter-aside">
       <small class="eyebrow">01 / Automation</small>
-      <h2>Have your AI agent do it</h2>
-      <p>Using Claude Code, Codex, Antigravity, Cursor, or Gemini CLI? Open your agent inside the <code>MiaoBreak</code> folder and paste one of these guardrail-hardened prompts.</p>
+      <h2>Optional AI assistance</h2>
+      <p>If you use a coding assistant, open it in the <code>MiaoBreak</code> folder. Use prompt A for a factory Hatsu or prompt B for a keyboard already running ZMK. Otherwise, continue to Step 02.</p>
       <div class="callout">
-        <span class="tag">Human + Agent Split</span>
-        Your agent runs every install, hash check, drive check, private backup, and UF2 copy — and pauses before each physical step so your hands only unplug batteries, tilt the 3-pin probe, and plug USB-C cables.
+        <span class="tag">Before you approve a command</span>
+        The assistant can check files, identify drives and make backups. You’ll need to handle the wiring and confirm which half is connected. Review each command before it runs, especially any step that erases or writes firmware.
       </div>
     </div>
     <div class="chapter-main">
       <div class="prompt-box">
         <div class="prompt-head">
-          <span>Prompt A · First-Time Stock Hatsu → ZMK Conversion</span>
+          <span>Prompt A · First installation</span>
           <button class="prompt-copy-btn">Copy Prompt A</button>
         </div>
         <pre>Help me convert my stock Angry Miao Hatsu to ZMK step by step using the MiaoBreak repo in this folder.
@@ -979,7 +979,7 @@ Strict safety rules:
 
       <div class="prompt-box">
         <div class="prompt-head">
-          <span>Prompt B · Everyday USB-Only Update (Already on ZMK)</span>
+          <span>Prompt B · USB firmware update</span>
           <button class="prompt-copy-btn">Copy Prompt B</button>
         </div>
         <pre>Help me safely update my already-ZMK-converted Angry Miao Hatsu over USB without opening the case.
@@ -1001,7 +1001,7 @@ Strict safety rules:
     <div class="chapter-aside">
       <small class="eyebrow">02 / Software</small>
       <h2>Prepare your computer</h2>
-      <p>Install OpenOCD and confirm your exact Left and Right <code>.uf2</code> files before opening either half.</p>
+      <p>Before opening either half, install OpenOCD and verify the <code>.uf2</code> file for each side.</p>
       <div class="callout danger">
         <span class="tag">Keep Backups Private</span>
         Never flash a raw <code>CURRENT.UF2</code> backup copied off the <code>AM_HATSU</code> drive — it contains private Bluetooth pairing data and partial settings flash. Always flash a clean release <code>.uf2</code> file.
@@ -1032,7 +1032,7 @@ Strict safety rules:
         <div class="codeblock"><pre>sudo apt update &amp;&amp; sudo apt install openocd</pre><button class="copy-btn">Copy</button></div>
       </div>
 
-      <h3>Pre-flight checks</h3>
+      <h3>Before you open the case</h3>
       <ul class="checklist">
         <li><input type="checkbox" id="c1_1"><div class="step-body"><strong>Verify OpenOCD runs</strong> in your terminal:
           <div class="codeblock"><pre>openocd --version</pre><button class="copy-btn">Copy</button></div>
@@ -1049,7 +1049,7 @@ Strict safety rules:
     <div class="chapter-aside">
       <small class="eyebrow">03 / Disassembly</small>
       <h2>Open both halves</h2>
-      <p>The heavy 5,000 mAh battery is glued to the inside of each bottom plate. Lift slowly like opening a book.</p>
+      <p>Each bottom plate has a 5,000 mAh battery glued to it. Lift the plate slowly to avoid pulling on the battery cable.</p>
       <div class="callout warn">
         <span class="tag">Keep Batteries Unplugged</span>
         Leave <strong>both</strong> batteries disconnected through Steps 04, 05, and 06 so neither half powers up or attempts to pair early.
@@ -1077,9 +1077,9 @@ Strict safety rules:
     <div class="chapter-aside">
       <small class="eyebrow">04 / Wiring</small>
       <h2>Wire the ST-Link V2</h2>
-      <p>Connect only three signal lines. Power is supplied cleanly by your USB-C cable — never connect <code>3.3V</code> or <code>5.0V</code> from the programmer.</p>
+      <p>The keyboard draws power from USB-C. Connect only the three wires shown below. Never connect <code>3.3V</code> or <code>5.0V</code> from the programmer.</p>
       <div class="callout danger">
-        <span class="tag">Square Hole Rule</span>
+        <span class="tag">Leave the square hole empty</span>
         Always leave the <strong>SQUARE (<code>VDD</code>) hole EMPTY</strong>. Counting away from the square hole: Round #1 = <code>SWDCLK</code>, Round #2 = <code>SWDIO</code>, Round #3 = <code>GND</code>.
       </div>
     </div>
@@ -1139,10 +1139,10 @@ Strict safety rules:
   <section class="wrap chapter" id="part4">
     <div class="chapter-aside">
       <small class="eyebrow">05 / Bootloader</small>
-      <h2>Flash UF2 via SWD</h2>
-      <p>Flash one half at a time — <strong>Right first, then Left</strong> — then unplug the ST-Link and put it away permanently.</p>
+      <h2>Install the UF2 bootloader</h2>
+      <p>Install the bootloader on <strong>the right half first, then the left</strong>. Disconnect the ST-Link after you’ve checked both drives.</p>
       <div class="callout warn">
-        <span class="tag">Working Directory Matters</span>
+        <span class="tag">Where to run the commands</span>
         Always <code>cd</code> directly into <code>MiaoBreak/flashing</code> before running the script so OpenOCD resolves <code>angry_miao_hatsu_bootloader-0.8.0_nosd.hex</code>.
       </div>
     </div>
@@ -1179,9 +1179,9 @@ Strict safety rules:
       <ul class="checklist">
         <li><input type="checkbox" id="c4_1"><div class="step-body"><strong>Plug ST-Link V2 into your PC</strong> and plug a <strong>USB-C DATA cable into the RIGHT half</strong> (battery still unplugged).</div></li>
         <li><input type="checkbox" id="c4_2"><div class="step-body"><strong>Insert the 3-pin header into Right's 3 ROUND holes</strong> (top edge; square hole on the LEFT stays empty; <code>SWCLK</code> closest to square).</div></li>
-        <li><input type="checkbox" id="c4_3"><div class="step-body"><strong>Tilt gently sideways</strong> so all 3 pins press solidly against the gold hole walls, and run <code>flash.bat</code> / <code>sh flash.sh</code>. <em>(A second pair of hands pressing Enter makes this effortless.)</em></div></li>
+        <li><input type="checkbox" id="c4_3"><div class="step-body"><strong>Tilt gently sideways</strong> so all 3 pins press solidly against the gold hole walls, and run <code>flash.bat</code> / <code>sh flash.sh</code>.</div></li>
         <li><input type="checkbox" id="c4_4"><div class="step-body"><strong>Hold ~5 seconds</strong> until the terminal prints <code>****FLASHING BOOTLOADER****</code> and <code>****PLEASE POWER CYCLE YOUR BOARD****</code>. Remove the probe.</div></li>
-        <li><input type="checkbox" id="c4_5"><div class="step-body"><strong>Unplug &amp; replug Right's USB-C cable</strong> → verify a USB drive named <strong><code>AM_HATSU</code></strong> appears! Then unplug Right's USB-C.</div></li>
+        <li><input type="checkbox" id="c4_5"><div class="step-body"><strong>Unplug &amp; replug Right's USB-C cable</strong> → verify a USB drive named <strong><code>AM_HATSU</code></strong> appears. Then unplug Right's USB-C.</div></li>
       </ul>
 
       <h3>Left half bootloader</h3>
@@ -1189,7 +1189,7 @@ Strict safety rules:
         <li><input type="checkbox" id="c4_6"><div class="step-body"><strong>Plug the USB-C DATA cable into the LEFT half</strong> (Right unplugged, both batteries still unplugged).</div></li>
         <li><input type="checkbox" id="c4_7"><div class="step-body"><strong>Insert the 3-pin header into Left's 3 ROUND holes</strong> (angled port in center of PCB; square hole at TOP-RIGHT stays empty; <code>SWCLK</code> closest to square).</div></li>
         <li><input type="checkbox" id="c4_8"><div class="step-body"><strong>Tilt gently &amp; run <code>flash.bat</code> / <code>sh flash.sh</code></strong> until <code>****PLEASE POWER CYCLE YOUR BOARD****</code> prints. Remove the probe.</div></li>
-        <li><input type="checkbox" id="c4_9"><div class="step-body"><strong>Unplug &amp; replug Left's USB-C cable</strong> → verify <strong><code>AM_HATSU</code></strong> appears! Unplug Left's USB-C and <strong>disconnect the ST-Link V2 permanently</strong>.</div></li>
+        <li><input type="checkbox" id="c4_9"><div class="step-body"><strong>Unplug &amp; replug Left's USB-C cable</strong> → verify <strong><code>AM_HATSU</code></strong> appears. Unplug Left's USB-C and <strong>disconnect the ST-Link V2</strong>.</div></li>
       </ul>
     </div>
   </section>
@@ -1198,8 +1198,8 @@ Strict safety rules:
   <section class="wrap chapter" id="part5">
     <div class="chapter-aside">
       <small class="eyebrow">06 / ZMK Firmware</small>
-      <h2>Flash both UF2s over USB</h2>
-      <p>Both halves mount with the exact same drive label <code>AM_HATSU</code>. Connect strictly <strong>one half at a time</strong> with both batteries still unplugged.</p>
+      <h2>Install ZMK over USB</h2>
+      <p>Both halves appear as <code>AM_HATSU</code>. Leave both batteries disconnected and plug in <strong>one half at a time</strong> so you can tell which drive you’re writing to.</p>
     </div>
     <div class="chapter-main">
       <figure class="plate">
@@ -1227,8 +1227,8 @@ Strict safety rules:
   <section class="wrap chapter" id="part6">
     <div class="chapter-aside">
       <small class="eyebrow">07 / Reassembly</small>
-      <h2>Pair, test &amp; close</h2>
-      <p>Reconnect batteries in the exact order below and verify both halves type before reinstalling screws.</p>
+      <h2>Test both halves before reassembly</h2>
+      <p>Reconnect the right battery first. Leave the screws out until you’ve confirmed that keys on both halves register.</p>
     </div>
     <div class="chapter-main">
       <ul class="checklist">
@@ -1244,14 +1244,17 @@ Strict safety rules:
   <!-- 08 / FUTURE USB UPDATES -->
   <section class="wrap chapter" id="part7">
     <div class="chapter-aside">
-      <small class="eyebrow">08 / Everyday Updates</small>
-      <h2>USB-only from now on</h2>
-      <p><a href="https://github.com/Arlandw/MiaoBreak/releases/tag/v1.2">Get v1.2 and Companion</a>. Choose <strong>Recovery &rarr; Update firmware</strong>. Once installed, use <strong>Edit keymap &rarr; Advanced actions</strong> for macros, combos, tap dance and hold-tap timing without a restart.</p>
-      <p>Never run <code>flash.bat</code> / SWD again. Normal <code>.uf2</code> updates preserve your Bluetooth pairings, ZMK Studio remaps, lighting preferences, and bootloader.</p>
+      <small class="eyebrow">08 / Firmware</small>
+      <h2>Update ZMK over USB</h2>
+      <p><a href="https://github.com/Arlandw/MiaoBreak/releases/tag/v1.2">Download v1.2 and Companion</a>. In Companion for Windows, choose <strong>Recovery &rarr; Update firmware</strong>.</p>
+      <p><strong>Do not run the factory erase scripts or use SWD for updates.</strong> Normal <code>.uf2</code> updates preserve your Bluetooth pairings, keymap, lighting preferences and bootloader.</p>
       <div class="callout">
-        <span class="tag">Safe Update Order</span>
-        From v1.1 or v1.1 RC1, update only the left using Wireless / v1.2 over USB. On Windows, disconnect USB after updating and tap Dot + X then Dot + U to edit over Bluetooth. For a full pair, update <strong>Right first (<code>Dot + I</code>)</strong>, test <code>J</code>, then update <strong>Left second (<code>Dot + E</code>)</strong>. Save <code>CURRENT.UF2</code> + <code>INFO_UF2.TXT</code> privately before copying, and never unplug <code>AM_HATSU</code> without finishing a valid same-side copy.
+        <span class="tag">Which half to update</span>
+        <p><strong>Upgrading from v1.1 or v1.1 RC1?</strong> Choose Wireless / v1.2 and update only the left half. The right firmware hasn’t changed.</p>
+        <p>If both halves need an update, start with the <strong>right</strong> (<code>Dot + I</code>). Confirm that <code>J</code> types before updating the <strong>left</strong> (<code>Dot + E</code>).</p>
+        <p>Before copying firmware, save <code>CURRENT.UF2</code> and <code>INFO_UF2.TXT</code> privately for each half. Keep the cable connected until the correct file has finished copying and <code>AM_HATSU</code> disappears.</p>
       </div>
+      <p>Once both halves are back online, you can edit the layout over Bluetooth on a paired Windows PC. Unplug USB, press <code>Dot + X</code>, then <code>Dot + U</code>. In Companion, choose <strong>Edit keymap &rarr; Read keyboard</strong>.</p>
     </div>
     <div class="chapter-main">
       <div class="table-wrap">
@@ -1261,7 +1264,7 @@ Strict safety rules:
             <tr><td><code>Dot + I</code></td><td>Enter <strong>Right</strong> USB bootloader (<code>AM_HATSU</code>) while split is linked</td></tr>
             <tr><td><code>Dot + E</code></td><td>Enter <strong>Left</strong> USB bootloader (<code>AM_HATSU</code>)</td></tr>
             <tr><td><code>Dot + W / O</code></td><td>Restart Left / Right half</td></tr>
-            <tr><td><code>Dot + U</code></td><td>Unlock ZMK Studio / Companion over USB</td></tr>
+            <tr><td><code>Dot + U</code></td><td>Unlock Companion over USB or Bluetooth, or ZMK Studio over USB</td></tr>
             <tr><td><code>Dot + P</code></td><td>Show battery bars (Red &lt;25%, Amber 25–49%, Yellow-Green 50–74%, Green ≥75%)</td></tr>
             <tr><td><code>Dot + Z</code> / <code>Dot + X</code></td><td>Switch output to USB / Bluetooth</td></tr>
             <tr><td><code>Dot + Tab</code> / <code>A</code> / <code>S</code></td><td>Select Bluetooth slot 1 / 2 / 3 (hold 3 s to clear that slot's bond)</td></tr>
@@ -1278,7 +1281,7 @@ Strict safety rules:
     <div class="chapter-aside">
       <small class="eyebrow">09 / Diagnostics</small>
       <h2>Troubleshooting</h2>
-      <p>Expand any symptom below for the exact cause and recovery steps.</p>
+      <p>Select the symptom that matches what you see.</p>
     </div>
     <div class="chapter-main">
       <details open>
@@ -1291,7 +1294,7 @@ Strict safety rules:
       </details>
       <details>
         <summary>OpenOCD succeeded, but <code>AM_HATSU</code> drive never appears</summary>
-        <p>Almost always a <strong>charge-only USB-C cable</strong> or flaky USB hub. Swap to a known-good USB-C data cable plugged directly into the PC, and unplug/replug once after SWD finishes.</p>
+        <p>Once SWD finishes, reconnect the keyboard directly to the computer with a <strong>USB-C data cable</strong>. Bypass any USB hub.</p>
       </details>
       <details>
         <summary>Left half types, Right half doesn't after reassembly</summary>
@@ -1299,7 +1302,7 @@ Strict safety rules:
       </details>
       <details>
         <summary>Right half enumerates as a USB keyboard (<code>Hatsu Left</code>)</summary>
-        <p>You accidentally flashed the Left <code>.uf2</code> onto the Right half. Recover without opening the case: unplug the real Left half, leave Right on USB-C, press <strong>Right <code>Dot + I</code></strong> to reopen <code>AM_HATSU</code>, and copy <code>wireless-right.uf2</code>.</p>
+        <p>The right half may be running the left firmware. Stop before copying another file. Check the physical side against your private backup. Don’t use the automatic updater until you’ve resolved the mismatch.</p>
       </details>
       <details>
         <summary>Accidentally copied a folder or wrong file onto <code>AM_HATSU</code></summary>

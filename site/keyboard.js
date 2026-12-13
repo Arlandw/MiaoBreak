@@ -14,7 +14,7 @@ const fn = [
 
 const shortcuts = [
   ["P", "Batt", "Show battery levels for three seconds"],
-  ["U", "Edit", "Unlock Companion and ZMK Studio over USB"],
+  ["U", "Edit", "Unlock Companion (Bluetooth or USB) or ZMK Studio (USB)"],
   ["Tab", "BT1", "Select Bluetooth slot 1"],
   ["A", "BT2", "Select Bluetooth slot 2"],
   ["S", "BT3", "Select Bluetooth slot 3"],
@@ -23,12 +23,12 @@ const shortcuts = [
   ["D", "Prev", "Previous track"], ["F", "Play", "Play or pause"], ["G", "Next", "Next track"],
   ["V", "Vol−", "Volume down"], ["B", "Vol+", "Volume up"], ["N", "Mute", "Mute audio"],
   ["C", "Caps", "Activate Caps Word"],
-  ["H", "Fn", "Follow the Fn layer lighting"], ["J", "Wave", "Wave lighting"],
+  ["H", "Fn", "Show the active layer on the light bars"], ["J", "Wave", "Wave lighting"],
   ["K", "Off", "Turn off decorative lighting"], ["L", "Test", "Test all 26 LED channels"],
   ["M", "Rpl", "Ripple lighting"], [",", "Rain", "Rain lighting"],
   [".", "Brth", "Breathing lighting"], ["/", "Act", "Reactive lighting"],
   ["[", "−", "Lower brightness"], ["]", "+", "Raise brightness"],
-  ["R", "Hue", "Cycle the active output color"], ["T", "Pal", "Change palette and clear color overrides"],
+  ["R", "Hue", "Change the light bar color for the current device"], ["T", "Pal", "Change palette and clear color overrides"],
   ["Y", "Rate", "Change animation speed"], ["Q", "Rst", "Reset lighting preferences only"],
   ["W", "L↻", "Restart the left controller"], ["O", "R↻", "Restart the right controller"],
   ["E", "L↓", "Enter the left bootloader"], ["I", "R↓", "Enter the right bootloader"]
@@ -36,9 +36,9 @@ const shortcuts = [
 const actions = new Map(shortcuts.map(([key, label, action]) => [key, {label, action}]));
 const dot = base.map(row => row.map(key => key === "Dot" ? key : actions.get(key)?.label || ""));
 const hints = [
-  "Hold Fn for the function layer. Tap FnSW to lock it.",
-  "Hold Fn to reverse the current layer. Release to return.",
-  "Hold either Dot key. Holding Tab, A or S for three seconds clears that Bluetooth bond."
+  "Hold Fn to use the function layer. Tap FnSW to keep it on.",
+  "With FnSW on, hold Fn to use the base layer. Tap FnSW again to switch back.",
+  "Hold either Dot key and tap a key below. Holding Dot with Tab, A or S for three seconds clears that pairing."
 ];
 
 // Left keycap centers and angles in the manual’s SVG coordinates. Mirror for the right.
@@ -124,7 +124,7 @@ function filterShortcuts() {
     const combo = document.createElement("kbd");
     combo.textContent = "Dot + " + key;
     const text = document.createElement("span");
-    text.textContent = action + (label.startsWith("BT") && label.length === 3 ? ". Hold 3s to clear this bond." : "");
+    text.textContent = action + (label.startsWith("BT") && label.length === 3 ? ". Hold for 3 seconds to clear the pairing." : "");
     row.append(combo, text);
     results.append(row);
   }
