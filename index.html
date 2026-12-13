@@ -17,6 +17,7 @@
     <div>
       <a href="#keymap">Keymap</a>
       <a href="#firmware">Firmware</a>
+      <a href="docs/install-guide.html">Install Guide</a>
       <a href="#hardware">Hardware</a>
     </div>
     <a class="external" href="https://github.com/Arlandw/MiaoBreak">GitHub ↗</a>
@@ -95,7 +96,7 @@
       <small>02 / Firmware</small>
       <h2>Direct Enhanced</h2>
       <p>The right half connects wirelessly to the left. Use the left half to type over USB or switch between three Bluetooth devices.</p>
-      <p>This update requires a 52-key Hatsu already running ZMK with the Angry Miao UF2 bootloader.</p>
+      <p>This update requires a 52-key Hatsu already running ZMK with the Angry Miao UF2 bootloader. <a class="studio" href="docs/install-guide.html">Converting a stock Hatsu? Follow the step-by-step install guide →</a></p>
       <a class="primary" download href="site/hatsu-v1.0.zip">Download v1.0 <span>↓</span></a>
       <p class="meta">ZIP · Both halves, checker and recovery guide</p>
     </div>
@@ -111,7 +112,7 @@
       <details><summary>Restore the pair</summary>
         <p>Connect both sides with USB data cables. With the split working, use left Dot + I for the right bootloader. Back up and identify that side first. Copy only direct-right.uf2 if needed. Wait for restart and test J.</p>
         <p>Use left Dot + E for the left. Repeat the checks with a separate backup, then use direct-left-enhanced.uf2 if needed. Test A and J, lights, Dot + P and Bluetooth.</p>
-        <p>Keep the original root UF2s and erase scripts away from this installation. The old left image clears bonds at every boot.</p>
+        <p>Keep the factory erase scripts in <code>flashing/</code> away from a working ZMK installation.</p>
       </details>
       <details><summary>Battery and wake</summary>
         <p>Dot + P shows each half’s charge for three seconds. Red means under 25%, amber 25–49%, yellow-green 50–74% and green 75% or more.</p>
@@ -127,6 +128,7 @@
       <p>Trace the board connections and compare the factory layout with the ZMK keymap.</p>
     </div>
     <div class="links">
+      <a href="docs/install-guide.html">Step-by-step disassembly &amp; ZMK install guide →</a>
       <a href="https://github.com/Arlandw/MiaoBreak/blob/main/docs/stock-hatsu.md">Stock layout and hardware checklist ↗</a>
       <a href="docs/nRF52840_Microcontroller/img/swd.jpg">Controller debug pads</a>
       <a href="docs/BFWH_AW20216S_LED_Driver/img/spi.jpg">LED driver connections</a>

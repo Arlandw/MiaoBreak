@@ -3,7 +3,7 @@
 > [!CAUTION]
 > The programmer scripts erase the controller. The original Angry Miao firmware cannot be restored with these tools. Opening the case can damage the feet, adhesive and battery connector.
 >
-> If ZMK is already installed, use the [v1.0 recovery guide](../firmware/releases/v1.0/README.md). The legacy left image in the repository root clears Bluetooth bonds on every boot.
+> If ZMK is already installed, use the [v1.0 recovery guide](../firmware/releases/v1.0/README.md).
 
 This page records the original conversion for reference. The file names below belong to that historical procedure.
 

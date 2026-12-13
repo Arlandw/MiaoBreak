@@ -4,12 +4,12 @@ Both halves of the 52-key Angry Miao Hatsu run ZMK. Remap keys in [ZMK Studio](h
 
 ![Hatsu split keyboard with graphite shells and mint light bars](site/hatsu.svg)
 
-**[Download Direct Enhanced v1.0](site/hatsu-v1.0.zip)** · [Recovery guide](firmware/releases/v1.0/README.md) · [Release files and hashes](firmware/releases/v1.0/)
+**[Download Direct Enhanced v1.0](site/hatsu-v1.0.zip)** · [Step-by-step install guide](https://www.miaobreak.com/docs/install-guide.html) ([Markdown](docs/install-guide.md)) · [Recovery guide](firmware/releases/v1.0/README.md) · [Release files and hashes](firmware/releases/v1.0/)
 
 This release is for keyboards already running ZMK with the Angry Miao UF2 bootloader. The left half handles USB, Bluetooth and ZMK Studio. The right half connects wirelessly to the left.
 
 > [!WARNING]
-> The old `hatsu_left.uf2` at the repository root clears Bluetooth bonds on every boot. The scripts in `flashing/` erase the controller. Keep both away from a working ZMK installation.
+> The scripts in `flashing/` erase the controller. Keep them away from a working ZMK installation.
 
 ## Using the keyboard
 
