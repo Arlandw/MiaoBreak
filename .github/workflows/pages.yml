@@ -30,6 +30,7 @@ jobs:
           cp --parents hardware/*/*.html \
             hardware/Hatsu-Family/Plates/*.png \
             hardware/Horizon-Editions/*/Plates/{Rear,Rest,Signal}.png \
+            docs/install-guide.html \
             docs/nRF52840_Microcontroller/img/swd.jpg \
             docs/BFWH_AW20216S_LED_Driver/img/spi.jpg \
             docs/CW2015_Fuel_Gauge/img/i2c.jpg \
