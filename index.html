@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="site/style.css">
   <link rel="icon" href="site/mark.svg">
   <script defer src="site/keyboard.js"></script>
+  <script defer src="site/gallery.js"></script>
 </head>
 <body id="top">
 <header>
@@ -15,7 +16,6 @@
     <a class="brand" href="#top"><img src="site/mark.svg" width="38" height="30" alt="">MiaoBreak</a>
     <div>
       <a href="#keymap">Keymap</a>
-      <a href="#shortcuts">Shortcuts</a>
       <a href="#firmware">Firmware</a>
       <a href="#hardware">Hardware</a>
     </div>
@@ -23,22 +23,56 @@
   </nav>
 </header>
 <main>
-  <section id="keymap" aria-labelledby="title">
-    <h1 id="title">Full <span>ZMK</span> on the Hatsu</h1>
-    <p class="subtitle">Both halves run ZMK. Remap keys in ZMK Studio over USB or build your own firmware.</p>
-    <a class="release" href="#firmware">Direct Enhanced v1.0 ↓</a>
+  <section class="hero" aria-labelledby="title">
+    <div class="wrap">
+      <div class="intro">
+        <small>AM Hatsu &nbsp; / &nbsp; Firmware</small>
+        <h1 id="title">Full <span>ZMK</span><br>on the Hatsu.</h1>
+        <p>Both halves run ZMK. Remap keys in<br>ZMK Studio or build your own firmware.</p>
+        <a class="primary" href="#keymap">Explore the keymap <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="product" id="product">
+        <img src="site/photos/shell.jpg" width="1200" height="675" fetchpriority="high" alt="Hatsu’s sculpted silver shell and transparent keycaps">
+        <img hidden src="site/photos/overhead.jpg" width="1200" height="675" alt="Top view of the left half with mint backlighting">
+        <img hidden src="site/photos/profile.jpg" width="1200" height="675" alt="Side profile showing the curved key rows">
+        <img hidden src="site/photos/switches.jpg" width="1200" height="675" alt="Hatsu thumb cluster and switches seen at an angle">
+      </div>
+      <div class="bar">
+        <a href="#firmware">Direct Enhanced <span>/</span> v1.0</a>
+        <div class="views" role="group" aria-label="Product photos" hidden>
+          <button aria-controls="product" aria-label="Previous photo">←</button>
+          <output aria-live="polite">01</output>
+          <div class="rail"></div>
+          <span>04</span>
+          <button aria-controls="product" aria-label="Next photo">→</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <figure class="scene">
+    <img src="site/photos/split.png" width="1200" height="600" alt="Robotic hands resting on both halves of the Hatsu">
+    <figcaption class="wrap"><span>L &nbsp; / &nbsp; USB + Bluetooth</span><span>R &nbsp; / &nbsp; Wireless split</span></figcaption>
+  </figure>
+  <section id="keymap" aria-labelledby="map-title">
+    <div class="wrap">
+      <div class="map-toolbar">
+        <small>52 keys</small>
+        <div class="layers" role="group" aria-label="Keyboard layer">
+          <button aria-pressed="true">Base</button>
+          <button aria-pressed="false">Function</button>
+          <button aria-pressed="false">Dot</button>
+        </div>
+      </div>
+      <h2 id="map-title">Explore the keymap.</h2>
+      <p id="hint" aria-live="polite">Hold Fn for the function layer. Tap FnSW to lock it.</p>
+    </div>
     <figure>
       <div class="board">
         <img src="site/hatsu.svg" alt="Angry Miao Hatsu seen from above, with two sculpted halves and vertical green light bars" width="515" height="202">
         <svg id="legends" viewBox="40 105 515 202" aria-hidden="true"></svg>
       </div>
       <figcaption>
-        <div class="layers" role="group" aria-label="Keyboard layer">
-          <button aria-pressed="true">Base</button>
-          <button aria-pressed="false">Function</button>
-          <button aria-pressed="false">Dot</button>
-        </div>
-        <p id="hint" aria-live="polite">Hold Fn for the function layer. Tap FnSW to lock it.</p>
+        <a href="#shortcuts">Find a Dot shortcut ↓</a>
         <details class="text-map"><summary>Text keymap</summary><div id="rows"></div></details>
       </figcaption>
     </figure>
@@ -112,6 +146,6 @@
     </div>
   </section>
 </main>
-<footer class="wrap"><span>MiaoBreak · Independent Hatsu firmware</span><a href="#top">Back to top ↑</a></footer>
+<footer class="wrap"><span>MiaoBreak · Independent Hatsu firmware</span><a href="https://store.angrymiao.com/products/am-hatsu">Photography by Angry Miao ↗</a><a href="#top">Back to top ↑</a></footer>
 </body>
 </html>
