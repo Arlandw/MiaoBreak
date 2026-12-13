@@ -81,12 +81,12 @@ openocd --version
 
 ### 1.2 Locate the Exact Firmware Files You Will Flash
 You need **two** ZMK `.uf2` files (one for Right, one for Left):
-* **Standard v1.0 release:**
-  * Right half: `firmware/releases/v1.0/direct-right.uf2`
-  * Left half: `firmware/releases/v1.0/direct-left-enhanced.uf2`
+* **Standard v1.1 release:**
+  * Right half: `firmware/releases/v1.1/actions-right.uf2`
+  * Left half: `firmware/releases/v1.1/actions-left.uf2`
   * Verify them before starting (read-only check):
     ```sh
-    python -B firmware/releases/v1.0/check.py
+    python -B firmware/releases/v1.1/check.py
     ```
 * **Or your custom/updated pair** (for example `radio-right.uf2` and `radio-left.uf2`): make sure you know which file is **Right** and which file is **Left**.
 
@@ -221,7 +221,7 @@ Do the **RIGHT half first**, then repeat the exact same steps for the **LEFT hal
 2. Plug your USB-C DATA cable into the **RIGHT half**.
 3. Wait for the **`AM_HATSU`** drive to appear.
 4. Drag-and-drop (copy) **ONLY** your **Right** firmware file onto `AM_HATSU`:
-   * `direct-right.uf2` *(or your custom `radio-right.uf2`)*
+   * `actions-right.uf2` *(or your custom `radio-right.uf2`)*
 5. **Do not touch the cable** while copying. In 2–5 seconds, the `AM_HATSU` drive will automatically eject/disappear—that means flashing finished!
    * *(Normal behavior: After flashing, the Right half will NOT show up as a USB device in Windows/macOS anymore. It talks wirelessly to the Left half.)*
 6. **Unplug the USB-C cable from the Right half.**
@@ -230,7 +230,7 @@ Do the **RIGHT half first**, then repeat the exact same steps for the **LEFT hal
 1. Plug your USB-C DATA cable into the **LEFT half**.
 2. Wait for the **`AM_HATSU`** drive to appear.
 3. Drag-and-drop (copy) **ONLY** your **Left** firmware file onto `AM_HATSU`:
-   * `direct-left-enhanced.uf2` *(or your custom `radio-left.uf2`)*
+   * `actions-left.uf2` *(or your custom `radio-left.uf2`)*
 4. Wait 2–5 seconds for `AM_HATSU` to automatically disappear.
 5. **LEAVE the Left USB-C cable plugged in!** Your computer should now detect a normal USB keyboard (**Hatsu Left**).
 
@@ -262,12 +262,14 @@ Follow this exact order so both halves pair cleanly on the first boot:
 
 Now that both halves have the `AM_HATSU` UF2 bootloader installed, **never run `flash.bat` / `flash.sh` again** and never open the case for firmware updates.
 
+[Get v1.1 and Companion](https://github.com/Arlandw/MiaoBreak/releases/tag/v1.1). In Companion choose **Recovery > Update firmware**. Once installed, use **Edit keymap > Advanced actions** to save macros, combos, tap dance and hold-tap timing without a restart.
+
 ### Everyday Shortcuts (Hold either outer bottom thumb key **Dot ●** + key)
 | Shortcut | Action |
 | --- | --- |
 | **Dot + I** | Enter **Right** half USB bootloader (`AM_HATSU`) when split is linked |
 | **Dot + E** | Enter **Left** half USB bootloader (`AM_HATSU`) |
-| **Dot + W** | Restart Left half |
+| **Dot + W / O** | Restart Left / Right half |
 | **Dot + U** | Unlock ZMK Studio / Companion over USB |
 | **Dot + P** | Show battery level on both light bars |
 | **Dot + Z / X** | Switch output to USB / Bluetooth |
@@ -277,7 +279,7 @@ Now that both halves have the `AM_HATSU` UF2 bootloader installed, **never run `
 
 ### Safe Future Update Checklist
 1. Connect **both** halves to your PC with USB-C data cables.
-2. **Always update RIGHT first (`Dot + I`), then LEFT second (`Dot + E`)** — one `AM_HATSU` drive at a time!
+2. From v1.1 RC1, update only the left. For a full pair, **update RIGHT first (`Dot + I`), then LEFT second (`Dot + E`)** — one `AM_HATSU` drive at a time!
 3. Before copying a new `.uf2`, copy `CURRENT.UF2` + `INFO_UF2.TXT` to a **private backup folder** on your PC (never share or flash `CURRENT.UF2`, as it contains Bluetooth keys).
 4. Once `AM_HATSU` mounts, **always finish copying a valid same-side `.uf2`** rather than just unplugging USB (unplugging after mounting leaves the bootloader waiting indefinitely).
 5. Normal `.uf2` app updates automatically preserve your Bluetooth pairings, ZMK Studio remaps, lighting preferences, and bootloader.
@@ -291,6 +293,6 @@ Now that both halves have the `AM_HATSU` UF2 bootloader installed, **never run `
 | **`Error: open failed`** in OpenOCD | ST-Link isn't recognized by Windows. Unplug/replug ST-Link, install the ST-Link USB driver (STSW-LINK009) or use Zadig → `WinUSB` for `STM32 STLink`. |
 | **`Error: Target not examined`** or **`SWD DPIDR`** error | One of three things: **(1)** USB-C cable isn't plugged into the Hatsu half to power it, **(2)** the 3-pin header isn't tilted firmly enough against the gold holes, or **(3)** `SWCLK` and `GND` are flipped (check the **square hole = empty** rule!). |
 | **OpenOCD succeeded, but `AM_HATSU` drive never shows up** | You are using a **charge-only USB-C cable** or a flaky USB hub. Try a known-good USB-C data cable plugged directly into the PC, and unplug/replug it once after flashing. |
-| **Left half types, Right half doesn't** | Make sure Right's battery is firmly seated, tap `Shift` on the Right half to wake it, and wait 5 seconds. If you flashed Left first or kept batteries connected during flashing, unplug both batteries, plug Left USB-C in, plug Right battery in first, then Left battery. |
-| **Right half shows up as a USB keyboard (`Hatsu Left`)** | You accidentally copied the **Left** `.uf2` onto the **Right** half! Easy fix without opening the case: unplug the real Left half, leave the Right half plugged into USB, press **Right Dot + `I`** to reopen `AM_HATSU`, and copy `direct-right.uf2`. |
+| **Left half types, Right half doesn't** | Make sure Right's battery is firmly seated, tap `J` on the Right half to wake it, and wait 5 seconds. If you flashed Left first or kept batteries connected during flashing, unplug both batteries, plug Left USB-C in, plug Right battery in first, then Left battery. |
+| **Right half shows up as a USB keyboard (`Hatsu Left`)** | You accidentally copied the **Left** `.uf2` onto the **Right** half! Easy fix without opening the case: unplug the real Left half, leave the Right half plugged into USB, press **Right Dot + `I`** to reopen `AM_HATSU`, and copy `actions-right.uf2`. |
 | **Accidentally dropped the wrong file / folder onto `AM_HATSU`** | Never drag a whole folder or `CURRENT.UF2` onto `AM_HATSU`. Re-enter bootloader for that half and copy **only** the single verified `.uf2` file for that side. |

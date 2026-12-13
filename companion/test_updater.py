@@ -28,7 +28,15 @@ class Updates(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
-        cls.release, cls.base = map(u.bundled, u.BUILDS)
+        cls.release = u.bundled(u.ACTIONS_LABEL)
+        cls.rc = u.bundled("Recovery  /  v1.1 candidate")
+        cls.base = u.bundled("Baseline  /  v1.0 Enhanced")
+
+    def test_actions_keeps_verified_right(self):
+        pair = u.bundled(u.ACTIONS_LABEL)
+        self.assertEqual(pair["right"],self.rc["right"])
+        self.assertEqual(u.local_pair(u.ACTIONS),pair)
+        self.assertEqual(next(iter(u.BUILDS)),u.ACTIONS_LABEL)
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -140,7 +148,7 @@ class Updates(unittest.TestCase):
             u.verify_last(self.root, self.snap)
 
     def test_local_pair(self):
-        self.assertEqual(u.local_pair(u.RECOVERY), self.release)
+        self.assertEqual(u.local_pair(u.RECOVERY), self.rc)
         copy = self.root / "pair"
         shutil.copytree(u.RECOVERY, copy)
         (copy / "radio-left.uf2").write_bytes(self.base["left"])

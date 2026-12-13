@@ -129,9 +129,12 @@ class FirmwareDialog(QDialog):
             body.addWidget(item)
         main.addWidget(panel, 1)
         self.bar = ActivityRail(steps=0, auto_run=True)
+        policy = self.bar.sizePolicy()
+        policy.setRetainSizeWhenHidden(True)
+        self.bar.setSizePolicy(policy)
         self.bar.hide()
         main.addWidget(self.bar)
-        main.addWidget(label("Keep USB connected during transfer. Backups stay on this PC and may contain Bluetooth pairing data."))
+        main.addWidget(label("Keep USB connected during transfer. Local backups may contain Bluetooth pairing data."))
         foot = QHBoxLayout()
         self.open = button("Backups", self.open_backups)
         self.close_button = button("Close", self.reject)
@@ -182,7 +185,8 @@ class FirmwareDialog(QDialog):
         self.details.setText(
             f"Hold {chord} for three seconds, then release. On older builds, hold left Dot and tap "
             + ("I" if right else "E") + ".\n\nWait for AM_HATSU to appear. Keep only one half in bootloader mode.")
-        self.note.setText("Start on the right. If the drive is already mounted, click Scan drive." if right
+        self.note.setText("Once AM_HATSU is mounted, click Scan drive." if sys.platform != "win32" else
+                          "From v1.1 RC1, choose Left only. From v1.0, start on the right." if right
                           else "Finish the right half first. Scanning only reads the drive.")
 
     def open_backups(self):

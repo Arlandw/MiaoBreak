@@ -6,7 +6,8 @@ from pathlib import Path
 import struct
 import time
 
-from PySide6.QtCore import QEasingCurve, QStandardPaths, Qt, QPointF, QVariantAnimation
+from PySide6.QtCore import QStandardPaths, Qt, QPointF
+from motion import move, tween
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                                QComboBox, QFrame, QWidget, QFileDialog, QMessageBox)
@@ -114,10 +115,7 @@ class Trend(QWidget):
         self.rows = []
         self.measure = 0
         self._reveal = 1.0
-        self._anim = QVariantAnimation(self)
-        self._anim.setDuration(210)
-        self._anim.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self._anim.valueChanged.connect(self._on_reveal)
+        self._anim = tween(self, self._on_reveal)
         self.setMinimumHeight(165)
 
     def _on_reveal(self, value):
@@ -125,14 +123,7 @@ class Trend(QWidget):
         self.update()
 
     def animate_switch(self):
-        if not self.isVisible():
-            self._reveal = 1.0
-            self.update()
-            return
-        self._anim.stop()
-        self._anim.setStartValue(0.0)
-        self._anim.setEndValue(1.0)
-        self._anim.start()
+        move(self._anim, .60, 1, 120)
 
     def paintEvent(self,event):
         p = QPainter(self)
@@ -163,7 +154,6 @@ class Trend(QWidget):
             p.drawText(round(46+width*i/4),height+38,datetime.fromtimestamp(stamp).strftime("%H:%M"))
         for data,color in zip(series,COLORS):
             last = None
-            base_y = 12 + height
             col = QColor(color)
             col.setAlpha(round(255 * self._reveal))
             p.setPen(QPen(col, 2))
@@ -171,8 +161,7 @@ class Trend(QWidget):
                 if v is None:
                     last = None
                     continue
-                target_y = 12 + height * (high - v) / (high - low)
-                y = base_y + (target_y - base_y) * (0.72 + 0.28 * self._reveal)
+                y = 12 + height * (high - v) / (high - low)
                 pt = QPointF(68 + width * (stamp - start) / (end - start), y)
                 if last and stamp-last[0]<65:
                     p.drawLine(last[1],pt)

@@ -63,6 +63,7 @@ class Checks(unittest.TestCase):
     def test_studio(self):
         port = MagicMock()
         port.in_waiting = 20
+        port.write.side_effect = len
         port.read.return_value = bytes.fromhex("ab 12 00 ad ab 0a 06 08 02 1a 02 10 01 ad")
         self.assertEqual(device.rpc(port,2,3,2),1)
         port.write.assert_called_once_with(bytes.fromhex("ab 08 02 1a 02 10 01 ad"))

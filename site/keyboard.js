@@ -14,7 +14,7 @@ const fn = [
 
 const shortcuts = [
   ["P", "Batt", "Show battery levels for three seconds"],
-  ["U", "Edit", "Unlock ZMK Studio over USB"],
+  ["U", "Edit", "Unlock Companion and ZMK Studio over USB"],
   ["Tab", "BT1", "Select Bluetooth slot 1"],
   ["A", "BT2", "Select Bluetooth slot 2"],
   ["S", "BT3", "Select Bluetooth slot 3"],
@@ -30,7 +30,7 @@ const shortcuts = [
   ["[", "−", "Lower brightness"], ["]", "+", "Raise brightness"],
   ["R", "Hue", "Cycle the active output color"], ["T", "Pal", "Change palette and clear color overrides"],
   ["Y", "Rate", "Change animation speed"], ["Q", "Rst", "Reset lighting preferences only"],
-  ["W", "Boot", "Restart the left controller"],
+  ["W", "L↻", "Restart the left controller"], ["O", "R↻", "Restart the right controller"],
   ["E", "L↓", "Enter the left bootloader"], ["I", "R↓", "Enter the right bootloader"]
 ];
 const actions = new Map(shortcuts.map(([key, label, action]) => [key, {label, action}]));

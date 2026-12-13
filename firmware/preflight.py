@@ -21,6 +21,8 @@ WORKING = {
 
 # Previous Direct releases. Match code only, never settings.
 PRIOR_DIRECT = {
+    ("left", "prior-live-actions-left"): (284928, "3ccfb4c248dd92dbd14a35db7915e873d1ef925bd74ea20b9471d63962d6f8c4"),
+    ("left", "prior-actions-left"): (284672, "309781fda7595552bcde7b20cf107d0e6f5da011b5597ee6736c9aeff1870695"),
     ("left", "prior-recovery-radio-left"): (278016, "ca1f26b94b6e44ea84aeef78bec611a4eeee72b3d76dd93ef68a0ef24dc6bcf0"),
     ("right", "prior-recovery-radio-right"): (195072, "98b987b0daefb0b32076f00d20bd2c5b1c0a4899abf5b3f9db1569f285fd212d"),
     ("left", "prior-radio-left"): (275456, "0178026db2de7cc51445aeabbbf16961f14b0457baa5ed0afbeeb42f75ed409d"),

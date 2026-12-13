@@ -1,4 +1,4 @@
-"""Hatsu desktop companion for Windows."""
+"""Hatsu desktop companion for Windows, Linux and macOS."""
 import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -25,6 +25,8 @@ from check import verify_pair, PAIR
 from preflight import identify, export_data
 from firmware_dialog import FirmwareDialog
 import updater
+from editor import Editor
+from keymap import profile as layout_profile
 
 HOSTS = ("USB", "Bluetooth 1", "Bluetooth 2", "Bluetooth 3")
 
@@ -118,7 +120,12 @@ class Window(QWidget):
         self.setObjectName("window")
         self.resize(1200,780)
         self.setMinimumSize(1030,720)
-        self.setStyleSheet((HERE/"theme.qss").read_text(encoding="utf8"))
+        theme = (HERE/"theme.qss").read_text(encoding="utf8")
+        if sys.platform != "win32":
+            from PySide6.QtGui import QFontDatabase
+            fixed = QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont).family()
+            theme = theme.replace('font-family:"Segoe UI";', '').replace('Consolas', f'"{fixed}"')
+        self.setStyleSheet(theme)
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.pending = self.port = self.snapshot = self.live = None
         self.dirty = False
@@ -173,6 +180,7 @@ class Window(QWidget):
         self.source = text("——   ENHANCED  /  REFERENCE", "accent")
         h.addWidget(self.source)
         h.addStretch()
+        h.addWidget(button("Edit keymap", self.open_editor, "action"))
         self.board = Board()
         self.layers = tabs(h, ["Base", "Fn", "Dot"], self.layer)
         view.addWidget(self.board, 1)
@@ -244,13 +252,13 @@ class Window(QWidget):
         dev.addWidget(text("Tap a key on each sleeping half to wake it. USB prevents sleep on the connected half.","small",True))
         divider(dev)
         dev.addWidget(text("Studio layout","title"))
-        dev.addWidget(text("Close Studio in your browser. Press Dot + Z for USB, then Dot + U to unlock. Read the current bindings without changing them.","small",True))
+        dev.addWidget(text("Close Studio in your browser. Press Dot + Z for USB, then Dot + U to unlock.","small",True))
         self.read = button("Read layout",self.read_layout)
         self.export = button("Export layout JSON",self.export_layout)
         self.export.setEnabled(False)
         dev.addWidget(self.read)
         dev.addWidget(self.export)
-        dev.addWidget(button("Open ZMK Studio",lambda: QDesktopServices.openUrl(QUrl("https://zmk.studio/"))))
+        dev.addWidget(button("Edit keymap",self.open_editor,"action"))
         dev.addStretch()
         rec = self.page("Recovery")
         rec.addWidget(text("DIRECT    /    FIRMWARE","accent"))
@@ -283,7 +291,7 @@ class Window(QWidget):
         self.message = text("Ready", "small")
         self.message.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         footer.addWidget(self.message, 1)
-        footer.addWidget(text("AM HATSU  /  52 KEYS  ·  0.4.0-preview", "tag"))
+        footer.addWidget(text("AM HATSU  /  52 KEYS  ·  0.5.4", "tag"))
         root.addWidget(ftr)
         for control in (self.mode,self.bright,self.speed,self.palette,self.tint,self.sleep):
             control.currentIndexChanged.connect(self.edit)
@@ -293,7 +301,7 @@ class Window(QWidget):
         self.timer.timeout.connect(self.tick)
         self.timer.start(100)
         self.auto = QTimer(self)
-        self.auto.timeout.connect(self.refresh)
+        self.auto.timeout.connect(lambda: self.refresh(background=True))
         if poll:
             self.auto.start(3500)
             self.refresh()
@@ -340,7 +348,7 @@ class Window(QWidget):
             if i == slot:
                 self.swatch.setStyleSheet(f"background:{color if m!=5 else '#303738'};border-radius:0px;")
         self.effect.setText(f"{device.MODES[m]}    /    {HOSTS[slot]}    /    {self.bright.currentText()}")
-        self.board.update()
+        self.board.wake()
 
     def show_profile(self, profile):
         word,index = device.validate(*profile)
@@ -392,7 +400,28 @@ class Window(QWidget):
 
     def export_layout(self):
         if self.snapshot:
-            self.save_json("Export layout","Hatsu-layout.json",dict(format="hatsu.layout.1",**self.snapshot))
+            self.save_json("Export layout","Hatsu-layout.json",layout_profile(self.snapshot))
+
+    def open_editor(self):
+        if self.pending and self.pending[0] != "scan":
+            self.message.setText("Finish the current operation before editing the keymap.")
+            return
+        polling = self.auto.isActive()
+        self.auto.stop()
+        dialog = Editor(self, layer=self.board.layer)
+        try:
+            dialog.exec()
+            if dialog.confirmed:
+                self.snapshot = dialog.confirmed
+                self.board.labels = legends(self.snapshot)
+                self.board.wake()
+                self.source.setText("STUDIO   /   SNAPSHOT")
+                self.export.setEnabled(True)
+        finally:
+            dialog.deleteLater()
+            if polling:
+                self.auto.start(3500)
+                self.refresh()
 
     def load_file(self):
         file,_ = QFileDialog.getOpenFileName(self,"Load profile","","JSON (*.json)")
@@ -428,7 +457,7 @@ class Window(QWidget):
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(BASE)))
 
     def identify(self):
-        file,_ = QFileDialog.getOpenFileName(self,"Identify backup","","Bootloader export (*.uf2)")
+        file,_ = QFileDialog.getOpenFileName(self,"Identify backup","","Bootloader export (*.uf2 *.UF2)")
         if file:
             try:
                 self.message.setText(inspect_backup(file))
@@ -436,7 +465,7 @@ class Window(QWidget):
                 self.error(e)
 
     def backup(self):
-        file,_ = QFileDialog.getOpenFileName(self,"Choose the bootloader CURRENT.UF2","","Bootloader export (*.uf2)")
+        file,_ = QFileDialog.getOpenFileName(self,"Choose the bootloader CURRENT.UF2","","Bootloader export (*.uf2 *.UF2)")
         if not file:
             return
         try:
@@ -449,15 +478,16 @@ class Window(QWidget):
                 side,_ = identify(data,verify_pair(BASE))
             except ValueError:
                 side = "unidentified"
-            folder = QFileDialog.getExistingDirectory(self,"Select a private folder on your PC")
+            folder = QFileDialog.getExistingDirectory(self,"Select a private local folder")
             if not folder:
                 return
             from datetime import datetime
             target = Path(folder).resolve()
-            if (Path(target.anchor)/"INFO_UF2.TXT").exists():
+            if any((p / "INFO_UF2.TXT").exists() or (p / "CURRENT.UF2").exists()
+                   for p in (target, *target.parents)):
                 raise ValueError("Choose a private folder outside the bootloader drive.")
             dest = target / f"Hatsu-{side}-{datetime.now():%Y%m%d-%H%M%S}"
-            dest.mkdir()
+            dest.mkdir(mode=0o700)
             copy = dest / "CURRENT.UF2"
             copy.write_bytes(raw)
             if copy.read_bytes() != raw:
@@ -487,10 +517,11 @@ class Window(QWidget):
         self.battery.activateWindow()
         self.refresh()
 
-    def refresh(self):
+    def refresh(self, background=False):
         if not self.pending:
-            self.activity.set_active(True)
-            if self.live is None:
+            if not background:
+                self.activity.set_active(True)
+            if not background and self.live is None:
                 self.beacon.set_state("scanning")
             self.pending = "scan",self.pool.submit(scan,None,self.battery.isVisible())
 
@@ -533,6 +564,7 @@ class Window(QWidget):
                     raise ValueError("This layout needs three layers.")
                 self.snapshot = value
                 self.board.labels = labels
+                self.board.wake()
                 self.source.setText("STUDIO   /   SNAPSHOT")
                 self.export.setEnabled(True)
                 self.readouts[3].setText("Read OK")
@@ -561,7 +593,7 @@ class Window(QWidget):
                 if kind == "write":
                     self.dirty = self.board.profile != self.sent
                     self.message.setText(f"{connected} confirmed settings. Allow three seconds to save.")
-                if not self.dirty:
+                if not self.dirty and self.board.profile != state["profile"]:
                     self.show_profile(state["profile"])
                 if first:
                     self.slot.setCurrentIndex(state["host"])
@@ -687,6 +719,27 @@ if __name__ == "__main__":
         window.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
         window.show()
         app.processEvents()
+        editor = Editor(window)
+        editor.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+        editor.show()
+        editor.swap(13,19)
+        editor.layers.group.button(2).click()
+        app.processEvents()
+        if editor.grab().isNull() or editor.apply.isEnabled():
+            raise RuntimeError("Offline keymap editor failed")
+        editor.undo.click()
+        from action_editor import ActionsDialog
+        import actions
+        panel = ActionsDialog(editor)
+        panel.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+        panel.show()
+        for i in range(4):
+            panel.tabs.group.button(i).click()
+            app.processEvents()
+            if panel.stack.currentIndex()!=i or panel.grab().isNull() or panel.values()!=actions.blank():
+                raise RuntimeError("Advanced actions failed")
+        panel.reject()
+        editor.reject()
         window.battery.show()
         window.battery.display(None)
         dialog = FirmwareDialog(window, combo_type=Choice, action_button=ActionButton)

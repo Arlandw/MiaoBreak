@@ -8,6 +8,10 @@ QFrame#panel { background:#0b0f10; border:1px solid #303738; border-radius:0px; 
 QFrame#surface { background:#050708; border:1px solid #303738; border-radius:0px; }
 QFrame#tabbar { background:#070a0b; border:1px solid #424b4c; border-radius:0px; }
 QFrame#rule { background:#303738; max-height:1px; min-height:1px; }
+QLineEdit, QListWidget, QSpinBox { background:#070a0b; border:1px solid #303738; padding:7px; selection-background-color:#245449; }
+QListWidget::item { padding:6px 5px; }
+QListWidget::item:selected { color:#9df8e6; background:#163832; }
+QLineEdit:focus, QListWidget:focus { border-color:#52877e; }
 QFrame#vrule { background:#424b4c; max-width:1px; min-width:1px; }
 
 QLabel#logo { font-size:21px; font-weight:600; letter-spacing:-0.5px; color:#f0f3f5; }

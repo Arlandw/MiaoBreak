@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Full ZMK firmware for both halves of the Angry Miao Hatsu. Explore the 52-key layout, remap keys in ZMK Studio over USB and download Direct Enhanced v1.0.">
+  <meta name="description" content="Download Hatsu Direct Enhanced v1.1 and Companion. Remap 52 keys, build macros and combos, and tune tap dance and hold-tap timing without restarting.">
   <title>Full ZMK on the Angry Miao Hatsu · MiaoBreak</title>
   <link rel="stylesheet" href="site/style.css">
   <link rel="icon" href="site/mark.svg">
@@ -16,6 +16,7 @@
     <a class="brand" href="#top"><img src="site/mark.svg" width="38" height="30" alt="">MiaoBreak</a>
     <div>
       <a href="#keymap">Keymap</a>
+      <a href="#companion">Companion</a>
       <a href="#firmware">Firmware</a>
       <a href="docs/install-guide.html">Install Guide</a>
       <a href="#hardware">Hardware</a>
@@ -29,7 +30,7 @@
       <div class="intro">
         <small>AM Hatsu &nbsp; / &nbsp; Firmware</small>
         <h1 id="title">Full <span>ZMK</span><br>on the Hatsu.</h1>
-        <p>Both halves run ZMK. Remap keys in<br>ZMK Studio or build your own firmware.</p>
+        <p>Remap keys and tune how they respond.<br>Save in Companion and type right away.</p>
         <a class="primary" href="#keymap">Explore the keymap <span aria-hidden="true">↓</span></a>
       </div>
       <div class="product" id="product">
@@ -39,7 +40,7 @@
         <img hidden src="site/photos/switches.jpg" width="1200" height="675" alt="Hatsu thumb cluster and switches seen at an angle">
       </div>
       <div class="bar">
-        <a href="#firmware">Direct Enhanced <span>/</span> v1.0</a>
+        <a href="#firmware">Direct Enhanced <span>/</span> v1.1</a>
         <div class="views" role="group" aria-label="Product photos" hidden>
           <button aria-controls="product" aria-label="Previous photo">←</button>
           <output aria-live="polite">01</output>
@@ -88,17 +89,49 @@
     <div>
       <label class="search"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg><input type="search" placeholder="Search keys or actions" aria-label="Search Dot shortcuts"></label>
       <div id="results" aria-live="polite"></div>
-      <noscript><a href="firmware/releases/v1.0/README.md">Read the shortcut table</a></noscript>
+      <noscript><a href="https://github.com/Arlandw/MiaoBreak/blob/v1.1/firmware/releases/v1.1/README.md">Read the controls guide</a></noscript>
+    </div>
+  </section>
+  <section class="wrap chapter" id="companion" aria-labelledby="companion-title">
+    <div>
+      <small>02 / Companion 0.5.4</small>
+      <h2 id="companion-title">Edit as you type.</h2>
+      <p>Drag keys to swap them across your Hatsu layout. Save a change and try it immediately. Your keyboard remembers the result over USB and Bluetooth, even with Companion closed.</p>
+      <a class="primary" href="https://github.com/Arlandw/MiaoBreak/releases/download/v1.1/Hatsu-Companion-0.5.4-Windows-x86_64.zip">Companion for Windows <span>↓</span></a>
+      <p class="meta"><a class="studio" href="https://github.com/Arlandw/MiaoBreak/releases/download/v1.1/Hatsu-Companion-0.5.4-Linux-x86_64.tar.gz">Linux x86-64 · experimental ↓</a></p>
+      <p>Connect the left half by USB. Press Dot + Z, then Dot + U. Open <strong>Edit keymap</strong> and choose <strong>Read keyboard</strong>. For the examples here, open <strong>Advanced actions</strong> and read the actions first.</p>
+      <a class="line" href="https://github.com/Arlandw/MiaoBreak/blob/v1.1/companion/README.md">Companion manual ↗</a>
+    </div>
+    <div>
+      <small>Live actions / Requires v1.1</small>
+      <dl class="actions">
+        <dt>Macros <span>4 slots</span></dt>
+        <dd>Copy, switch windows and paste with one key. Chain up to 12 taps and set a 5–250 ms gap.</dd>
+        <dt>Combos <span>5 pairs</span></dt>
+        <dd>Make F and G together send Escape. Pick a 15–100 ms window on Base or Fn. Both Dot keys stay free for recovery.</dd>
+        <dt>Tap dance <span>4 slots</span></dt>
+        <dd>Tap once for Escape, twice for Tab or three times for Shift + Tab. Set a 100–600 ms window for each key.</dd>
+        <dt>Hold-tap <span>2 timers</span></dt>
+        <dd>Tap for a character and hold for Shift or another layer. Tune Mod-Tap and Layer-Tap separately from 75 to 600 ms. Both start at 200 ms.</dd>
+      </dl>
+      <details><summary>Lighting, battery and sleep</summary>
+        <p>Preview Wave, Ripple, Rain, Breathing, Reactive and Function lighting. Adjust brightness, palette, speed and colors per output. Check charge and voltage history for both halves, export a CSV or choose a 5, 15, 30 or 60 minute sleep timer.</p>
+      </details>
+      <details><summary>Backups and profiles</summary>
+        <p>Undo edits, compare the proposed assignments and apply only the changes you want. Companion backs up the previous layout. Export your layout, actions and lighting as separate profiles.</p>
+      </details>
     </div>
   </section>
   <section class="wrap chapter" id="firmware">
     <div>
-      <small>02 / Firmware</small>
-      <h2>Direct Enhanced</h2>
+      <small>03 / Firmware</small>
+      <h2>Direct Enhanced v1.1</h2>
       <p>The right half connects wirelessly to the left. Use the left half to type over USB or switch between three Bluetooth devices.</p>
       <p>This update requires a 52-key Hatsu already running ZMK with the Angry Miao UF2 bootloader. <a class="studio" href="docs/install-guide.html">Converting a stock Hatsu? Follow the step-by-step install guide →</a></p>
-      <a class="primary" download href="site/hatsu-v1.0.zip">Download v1.0 <span>↓</span></a>
+      <a class="primary" download href="site/hatsu-v1.1.zip">Download v1.1 <span>↓</span></a>
       <p class="meta">ZIP · Both halves, checker and recovery guide</p>
+      <p>In Companion, choose <strong>Recovery → Update firmware</strong>. From v1.0, update right first and left second. From v1.1 RC1, only update the left.</p>
+      <a class="line" download href="site/hatsu-v1.0.zip">Previous release · v1.0 ↓</a>
     </div>
     <div>
       <details><summary>Remap keys in ZMK Studio</summary>
@@ -109,21 +142,22 @@
         <p>Both drives appear as <code>AM_HATSU</code>. Mount one at a time. Save CURRENT.UF2 and INFO_UF2.TXT privately for each side. The export can contain pairing data.</p>
         <p>Check the backup with <code>python -B check.py "path/to/CURRENT.UF2"</code>. Stop if the side is unclear. Skip matching applications.</p>
       </details>
-      <details><summary>Restore the pair</summary>
-        <p>Connect both sides with USB data cables. With the split working, use left Dot + I for the right bootloader. Back up and identify that side first. Copy only direct-right.uf2 if needed. Wait for restart and test J.</p>
-        <p>Use left Dot + E for the left. Repeat the checks with a separate backup, then use direct-left-enhanced.uf2 if needed. Test A and J, lights, Dot + P and Bluetooth.</p>
+      <details><summary>Manual update and local recovery</summary>
+        <p>Connect both sides with USB data cables. With the split working, use left Dot + I for the right bootloader. Back up and identify that side first. Copy only actions-right.uf2 if needed. Wait for restart and test J.</p>
+        <p>Use left Dot + E for the left. Repeat the checks with a separate backup, then use actions-left.uf2 if needed. Test A and J, lights, Dot + P and Bluetooth.</p>
+        <p>On v1.1, each half can enter recovery independently over USB. Hold left Dot + Esc or right Dot + backslash for three seconds. Companion can restore a previous application backup for that same half.</p>
         <p>Keep the factory erase scripts in <code>flashing/</code> away from a working ZMK installation.</p>
       </details>
       <details><summary>Battery and wake</summary>
         <p>Dot + P shows each half’s charge for three seconds. Red means under 25%, amber 25–49%, yellow-green 50–74% and green 75% or more.</p>
-        <p>Lighting idles after about 30 seconds. On battery, each half can sleep after 15 minutes. Tap Shift on each half and wait for reconnection. The first tap may be consumed.</p>
+        <p>Lighting idles after about 30 seconds. On battery, the default sleep timer is 15 minutes. Tap a key on each half and wait for reconnection. The first tap may be consumed.</p>
       </details>
-      <a class="line" href="https://github.com/Arlandw/MiaoBreak/blob/main/firmware/releases/v1.0/README.md">Full release notes ↗</a>
+      <a class="line" href="https://github.com/Arlandw/MiaoBreak/releases/tag/v1.1">Release notes and checksums ↗</a>
     </div>
   </section>
   <section class="wrap chapter" id="hardware">
     <div>
-      <small>03 / Hardware</small>
+      <small>04 / Hardware</small>
       <h2>Inside Hatsu</h2>
       <p>Trace the board connections and compare the factory layout with the ZMK keymap.</p>
     </div>
@@ -136,7 +170,7 @@
       <a href="https://github.com/Arlandw/MiaoBreak/blob/main/firmware/README.md">Development builds ↗</a>
       <details>
         <summary>Receiver prototypes and 3D models</summary>
-        <p>These enclosure studies are separate from the v1.0 firmware. The galleries show simulated finishes and displays.</p>
+        <p>These enclosure studies are separate from the v1.1 firmware. The galleries show simulated finishes and displays.</p>
         <a href="hardware/Horizon-Editions/Gallery.html">Horizon editions</a>
         <a href="hardware/Hatsu-Family/Gallery.html">Ten dock studies</a>
         <a href="hardware/Hatsu-Receivers/Inspect.html">Receiver models</a>

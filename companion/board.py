@@ -1,5 +1,6 @@
 """Interactive 52-position Hatsu, based on the firmware physical layout."""
 from effects import level
+from motion import reduced
 import math
 import time
 from PySide6.QtCore import Qt, QTimer, Signal, QRectF
@@ -31,6 +32,8 @@ def _out_cubic(t):
 
 class Board(QWidget):
     picked = Signal(str)
+    selected = Signal(int)
+    swapped = Signal(int, int)
 
     def __init__(self):
         super().__init__()
@@ -40,27 +43,31 @@ class Board(QWidget):
         self._prev_layer = 0
         self._layer_t = -10.0
         self.hover = -1
+        self.selection = self.drag_start = -1
+        self.changed = set()
+        self.editable = False
         self.strikes = {}
         self._presses = {}
         self._hover_glow = [0.0] * 52
         self._key_glow = [0.0] * 52
         self._accent_rgb = [56.0, 232.0, 148.0]  # Jade USB default
         self._bar_alpha = 1.0
-        self.started = time.monotonic()
-        self._last_paint = self.started
+        self._phase = 0.0
+        self._last_paint = time.monotonic()
         self.setMouseTracking(True)
         self.setMinimumHeight(245)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.update)
-        self.timer.start(25)
+        self.timer.setTimerType(Qt.TimerType.PreciseTimer)
+        self.timer.setInterval(16)
 
     def set_layer(self, index):
         if index != self.layer:
             self._prev_layer = self.layer
             self.layer = index
             self._layer_t = time.monotonic()
-            self.update()
+            self.wake()
 
     def hideEvent(self, event):
         self.timer.stop()
@@ -69,8 +76,13 @@ class Board(QWidget):
     def showEvent(self, event):
         super().showEvent(event)
         self._last_paint = time.monotonic()
-        if not self.timer.isActive():
-            self.timer.start(25)
+        self.wake()
+
+    def wake(self):
+        if self.isVisible() and not self.timer.isActive():
+            self._last_paint = time.monotonic() - .016
+            self.timer.start()
+        self.update()
 
     def resizeEvent(self, event):
         self.scale = min((self.width()-36)/1600, (self.height()-24)/680)
@@ -83,30 +95,47 @@ class Board(QWidget):
         return next((i for i,(a,b) in enumerate(COORDS) if a <= x < a+96 and b <= y < b+96), -1)
 
     def mouseMoveEvent(self, event):
-        self.hover = self.hit(event.position())
+        key = self.hit(event.position())
+        if key != self.hover:
+            self.hover = key
+            self.wake()
 
     def leaveEvent(self, event):
         self.hover = -1
+        self.wake()
 
     def mousePressEvent(self, event):
         i = self.hit(event.position())
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
         if i >= 0:
+            if self.editable:
+                self.drag_start = self.selection = i
+                self.selected.emit(i)
             now = time.monotonic()
             self.strikes[i] = now
             self._presses[i] = now
+            self.wake()
             self.picked.emit("    /    ".join(f"{k}   {row[i]}" for k, row in zip(("Base","Fn","Dot"),self.labels)))
 
-    def _draw_legend(self, p, rect, label, color, alpha=1.0, dy=0.0):
+    def mouseReleaseEvent(self, event):
+        start, self.drag_start = self.drag_start, -1
+        end = self.hit(event.position())
+        if self.editable and start >= 0 and end >= 0 and end != start:
+            self.swapped.emit(start, end)
+        self.wake()
+
+    def _draw_legend(self, p, rect, label, color, alpha=1.0):
         if alpha <= 0.01:
             return
-        f = QFont("Arial")
+        f = QFont(self.font())
         f.setPixelSize(33 if len(label)==1 else 25 if len(label)<4 else 19 if len(label)<6 else 15)
         f.setWeight(QFont.Weight.DemiBold)
         p.setFont(f)
         c = QColor(color)
         c.setAlpha(round(c.alpha() * max(0.0, min(1.0, alpha))))
         p.setPen(c)
-        p.drawText(rect.translated(0.0, dy), Qt.AlignmentFlag.AlignCenter, label)
+        p.drawText(rect, Qt.AlignmentFlag.AlignCenter, label)
 
     def paintEvent(self, event):
         p = QPainter(self)
@@ -115,21 +144,28 @@ class Board(QWidget):
         p.scale(self.scale, self.scale)
 
         now = time.monotonic()
-        dt = min(0.05, max(0.001, now - self._last_paint))
+        elapsed = max(0.0, now - self._last_paint)
+        dt = min(.05, elapsed)
         self._last_paint = now
 
         word = self.profile[0]
         mode = word >> 16 & 15
         tick = (0.04, 0.02, 0.06)[word >> 22 & 3]
-        frame = int((now-self.started)/tick)
+        still = reduced()
+        # Integrate elapsed time so a speed change never teleports the wave.
+        self._phase += elapsed / tick
+        frame = int(self._phase)
+        blend = self._phase - frame
+        if still:
+            frame, blend = 20, 0.0
         ages = {j:int((now-start)/tick) for j,start in self.strikes.items()}
         tint = word >> (self.slot*4) & 15
         target_accent = QColor(TINTS[tint-1] if tint else PALETTES[word >> 24][self.slot])
-        self.strikes = {k:v for k,v in self.strikes.items() if now-v < 3}
-        self._presses = {k:v for k,v in self._presses.items() if now-v < 0.42}
+        self.strikes = {k:v for k,v in self.strikes.items() if now-v < 24*tick}
+        self._presses = {k:v for k,v in self._presses.items() if now-v < 0.18}
 
         # Smooth accent RGB and Off-mode fade for the twin side bars
-        bar_k = 1.0 - math.exp(-dt / 0.14)
+        bar_k = 1.0 if still else 1.0 - math.exp(-dt / .055)
         self._accent_rgb[0] += (target_accent.red() - self._accent_rgb[0]) * bar_k
         self._accent_rgb[1] += (target_accent.green() - self._accent_rgb[1]) * bar_k
         self._accent_rgb[2] += (target_accent.blue() - self._accent_rgb[2]) * bar_k
@@ -137,12 +173,12 @@ class Board(QWidget):
         self._bar_alpha += (target_alpha - self._bar_alpha) * bar_k
 
         p.setPen(Qt.PenStyle.NoPen)
-        # Subtle living vertical side-bar optical diffusion matching site/style.css .board::after
+        moving = abs(target_alpha - self._bar_alpha) > .004 or any(
+            abs(a - b) > .5 for a, b in zip(self._accent_rgb, target_accent.getRgb()))
         if self._bar_alpha > 0.01:
             r, g, b = (round(c) for c in self._accent_rgb)
-            breathe = 0.88 + 0.12 * math.sin(now * 1.5)  # calm ~4.2s optical cycle
-            halo_a = round(50 * self._bar_alpha * breathe)
-            core_a = round(198 * self._bar_alpha * (0.94 + 0.06 * math.sin(now * 1.5)))
+            halo_a = round(40 * self._bar_alpha)
+            core_a = round(195 * self._bar_alpha)
             spec_a = round(125 * self._bar_alpha)
             for bx in (625, 975):
                 bg = QRadialGradient(bx, 185, 165)
@@ -160,9 +196,9 @@ class Board(QWidget):
             p.setBrush(QColor("#020304"))
             p.drawRoundedRect(QRectF(x-3,y-2,102,106),12,12)
 
-        hover_k = 1.0 - math.exp(-dt / 0.07)
-        glow_k = 1.0 - math.exp(-dt / 0.032)
-        layer_progress = _out_cubic((now - self._layer_t) / 0.19) if self._layer_t > 0 else 1.0
+        hover_k = 1.0 if still else 1.0 - math.exp(-dt / .033)
+        glow_k = 1.0 if still else 1.0 - math.exp(-dt / .022)
+        layer_progress = 1.0 if still else _out_cubic((now - self._layer_t) / .12)
         fn_active = self.layer == 1 or self.hover in (24, 35)
 
         for i,(x,y) in enumerate(COORDS):
@@ -171,22 +207,21 @@ class Board(QWidget):
             hg = self._hover_glow[i] + (target_h - self._hover_glow[i]) * hover_k
             self._hover_glow[i] = 0.0 if hg < 0.005 else hg
 
-            # Physical keypress travel & optical click pulse
+            moving |= abs(hg - target_h) > .005
             travel = 0.0
             pulse = 0.0
             if i in self._presses:
                 age = now - self._presses[i]
-                if age < 0.045:
-                    travel = 3.2 * (age / 0.045)
-                elif age < 0.19:
-                    travel = 3.2 * (1.0 - _out_cubic((age - 0.045) / 0.145))
-                if age < 0.36:
-                    u = 1.0 - (age / 0.36)
-                    pulse = u * u
+                if not still:
+                    travel = 2.4 * (1.0 - _out_cubic(max(0, age - .035) / .105))
+                pulse = (1 - age / .18) ** 2
 
             raw = level(mode,i,frame,ages,fn_active)
-            target_v = ((raw * (4-(word >> 20 & 3))+2)//4)/80
+            if mode in (4, 11, 12) and blend:
+                raw += blend * (level(mode,i,frame+1,ages,fn_active) - raw)
+            target_v = raw * (4 - (word >> 20 & 3)) / 320
             v = self._key_glow[i] + (target_v - self._key_glow[i]) * glow_k
+            moving |= abs(v - target_v) > .003
             self._key_glow[i] = 0.0 if v < 0.003 else v
 
             rect = QRectF(x + 3, y + 3 + travel, 90, 84)
@@ -207,7 +242,7 @@ class Board(QWidget):
             p.drawRoundedRect(rect, 8, 8)
 
             # Backlight + subtle hover/click optical sheen
-            combined_glow = min(1.0, v + 0.16 * hg + 0.34 * pulse)
+            combined_glow = min(1.0, v + 0.09 * hg + 0.20 * pulse)
             if combined_glow > 0.01:
                 glow = QRadialGradient(rect.center(), 68)
                 glow.setColorAt(0, QColor(185, 255, 242, round(154 * combined_glow)))
@@ -218,11 +253,21 @@ class Board(QWidget):
 
             label = self.labels[self.layer][i]
             prev_label = self.labels[self._prev_layer][i]
-            ink = QColor("#9df8e6") if i in (48, 51) else QColor("#ffffff") if (v > 0.25 or pulse > 0.25 or hg > 0.5) else QColor("#c6d1d2")
-
-            if layer_progress < 0.995 and label != prev_label:
-                self._draw_legend(p, rect, prev_label, ink, alpha=1.0 - layer_progress, dy=-3.5 * layer_progress)
-                self._draw_legend(p, rect, label, ink, alpha=layer_progress, dy=3.5 * (1.0 - layer_progress))
-            else:
-                self._draw_legend(p, rect, label, ink)
+            light = min(1.0, max(v, hg, pulse))
+            ink = QColor("#9df8e6") if i in (48, 51) else QColor(
+                round(198 + 57 * light), round(209 + 46 * light), round(210 + 45 * light))
+            # Always show the selected legend. Never superimpose two key names.
+            alpha = .76 + .24 * layer_progress if label != prev_label else 1.0
+            self._draw_legend(p, rect, label, ink, alpha)
+            if self.editable:
+                if i == self.selection or (self.drag_start >= 0 and i == self.hover):
+                    p.setBrush(Qt.BrushStyle.NoBrush)
+                    p.setPen(QPen(QColor("#9df8e6"), 4))
+                    p.drawRoundedRect(rect, 8, 8)
+                if i in self.changed:
+                    p.fillRect(QRectF(x+36,y+76,24,5), QColor("#f5c26b"))
         p.end()
+        continuous = not still and mode in (4, 11, 12)
+        reacting = mode in (10, 13) and self.strikes
+        if not (continuous or reacting or moving or self._presses or layer_progress < 1):
+            self.timer.stop()

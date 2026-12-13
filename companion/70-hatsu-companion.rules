@@ -1,0 +1,10 @@
+# Limit session access to Hatsu Studio and vendor HID (interface 03).
+# Never grant raw access to the typing interface (02).
+ACTION=="remove", GOTO="hatsu_end"
+SUBSYSTEM!="tty|hidraw", GOTO="hatsu_end"
+ATTRS{idVendor}=="1d50", ATTRS{idProduct}=="615e", ATTRS{product}=="Hatsu Left|Hatsu Receiver", GOTO="hatsu_device"
+GOTO="hatsu_end"
+LABEL="hatsu_device"
+SUBSYSTEM=="tty", KERNEL=="ttyACM*", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{bInterfaceNumber}=="03", TAG+="uaccess"
+LABEL="hatsu_end"

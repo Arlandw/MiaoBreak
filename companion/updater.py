@@ -19,8 +19,13 @@ from preflight import PRIOR_DIRECT, export_data, identify, package
 from verify import application, check
 
 RECOVERY = FW / "candidates" / "recovery-radio"
+ACTIONS = FW / "releases" / "v1.1"
+ACTIONS_LABEL = "Direct Enhanced  /  v1.1"
 BASE = FW / "releases" / "v1.0"
 BUILDS = {
+    ACTIONS_LABEL: (ACTIONS, "actions-left.uf2", "actions-right.uf2",
+        "aba0babafd820dd9b1df3149d4ccf308ed7fdd3091235ef7427523ed9e362e06",
+        "906bdd699f833675f4885fc9b39eedc7043f1a5075b9f260cc60b071f1dc8f65"),
     "Recovery  /  v1.1 candidate": (RECOVERY, "radio-left.uf2", "radio-right.uf2",
         "9ada50b647312a28bb4f73702d2b94a4780b713d917278e90055cae7a54fa4cc",
         "906bdd699f833675f4885fc9b39eedc7043f1a5075b9f260cc60b071f1dc8f65"),
@@ -68,7 +73,8 @@ def local_pair(folder):
         pair[side] = raw
     left = exact(pair["left"], "left").removesuffix("-left")
     right = exact(pair["right"], "right").removesuffix("-right")
-    check(left == right, "Choose two matching builds from one Direct release.")
+    check(left == right or (left in ("prior-actions","prior-live-actions") and right=="prior-recovery-radio"),
+          "Choose two matching builds from one Direct release.")
     return pair
 
 
@@ -107,6 +113,7 @@ def exact(raw, side):
 class Drive:
     path: Path
     serial: str
+    device: int | None = None
 
 
 # Match the drive to a physical disk, then to the USB bootloader serial.
@@ -143,6 +150,14 @@ def match_drive(row):
 
 
 def detect():
+    if sys.platform in ("linux", "darwin"):
+        import volumes
+        probe = volumes.linux if sys.platform == "linux" else volumes.macos
+        try:
+            return Drive(*probe())
+        except (OSError, subprocess.SubprocessError, KeyError) as exc:
+            raise ValueError("Could not map the USB bootloader. Mount AM_HATSU and scan again.") from exc
+    check(sys.platform == "win32", "Unsupported USB platform.")
     exe = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
     result = subprocess.run([str(exe), "-NoProfile", "-NonInteractive", "-Command", PROBE],
                             capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW, timeout=20)
@@ -181,6 +196,9 @@ def backup_path(root, snap):
     if os.name == "nt":
         import ctypes
         check(ctypes.windll.kernel32.GetDriveTypeW(root.anchor) == 3, "Use local fixed storage for backups.")
+    elif snap.drive.device is not None:
+        parent = next(p for p in (root, *root.parents) if p.exists())
+        check(parent.stat().st_dev != snap.drive.device, "Backups must stay off the bootloader.")
     path = root / f"{snap.side}-{snap.drive.serial}"
     check(path.resolve().parent == root and path.resolve() == path, "Invalid backup directory")
     return path
@@ -261,6 +279,21 @@ def wait_for_detach(path):
     return False
 
 
+def output_file(drive):
+    if drive.device is None:
+        return (drive.path / "HATSU.UF2").open("xb", buffering=0)
+    # Bind the exclusive create to the reviewed filesystem, even if the
+    # desktop unmounts it and reuses the same directory during the transfer.
+    directory = os.open(drive.path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        check(os.fstat(directory).st_dev == drive.device, "Bootloader mount changed. Scan again.")
+        fd = os.open("HATSU.UF2", os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW,
+                     0o600, dir_fd=directory)
+        return os.fdopen(fd, "wb", buffering=0)
+    finally:
+        os.close(directory)
+
+
 def install(snap, payload, root, probe, progress):
     """One explicit confirmation per transaction. Never retry an uncertain write."""
     exact(payload, snap.side)
@@ -271,9 +304,11 @@ def install(snap, payload, root, probe, progress):
     check(drive == snap.drive and inspect(drive) == snap, "Device or firmware changed. Scan again.")
     progress("Writing " + snap.side + " firmware. Keep the USB cable connected.")
     try:
-        with (drive.path / "HATSU.UF2").open("xb", buffering=0) as out:
+        with output_file(drive) as out:
             if out.write(payload) != len(payload):
                 raise IOError("Short USB transfer")
+            if drive.device is not None:
+                os.fsync(out.fileno())
     except OSError as exc:
         raise IOError("Transfer incomplete or uncertain. Keep USB connected and recheck the drive. "
                       f"Backup saved in {folder}") from exc

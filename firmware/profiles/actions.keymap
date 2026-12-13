@@ -1,0 +1,10 @@
+#define SEQ(n, title) hm##n: hm##n { compatible = "zmk,behavior-macro"; display-name = title; CELLS bindings = <&none &none &none &none &none &none &none &none &none &none &none &none >; };
+#define DANCE(n, title) hd##n: hd##n { compatible = "zmk,behavior-tap-dance"; display-name = title; CELLS tapping-term-ms = <200>; bindings = <&none>, <&none>, <&none>; };
+#define CHORD(n) hc##n { key-positions = <0 1>; bindings = <&none>; };
+#define CELLS #binding-cells = <0>;
+/ {
+    macros { SEQ(1, "Hatsu Macro 1") SEQ(2, "Hatsu Macro 2") SEQ(3, "Hatsu Macro 3") SEQ(4, "Hatsu Macro 4") };
+    behaviors { DANCE(1, "Hatsu Dance 1") DANCE(2, "Hatsu Dance 2") DANCE(3, "Hatsu Dance 3") DANCE(4, "Hatsu Dance 4") };
+    combos { compatible = "zmk,combos"; CHORD(1) CHORD(2) CHORD(3) CHORD(4) CHORD(5) };
+};
+#include "enhanced.keymap"

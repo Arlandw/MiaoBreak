@@ -19,7 +19,7 @@ class Receiver(TestCase):
     def test_receiver_cannot_confirm_direct_update(self):
         with patch.object(device.hid, "enumerate", return_value=[endpoint(device.RECEIVER)]), \
                 patch.object(device, "comports", return_value=[]):
-            self.assertEqual(device.controller(), (device.RECEIVER, None, b"Hatsu Receiver"))
+            self.assertEqual(device.controller(), (None, None, None))
             self.assertEqual(device.discover(), (False, None, None))
 
     def test_ambiguous_usb_and_device_swap(self):

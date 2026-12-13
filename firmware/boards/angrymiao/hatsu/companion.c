@@ -8,6 +8,9 @@
 #include <zmk/studio/core.h>
 #include <zmk/events/battery_state_changed.h>
 #include "companion.h"
+#ifdef HATSU_ACTIONS
+#include "actions.h"
+#endif
 #ifdef HATSU_DIAGNOSTICS
 #include "diagnostics.h"
 #endif
@@ -22,6 +25,9 @@ static const uint8_t descriptor[] = {
 #ifdef HATSU_RADIO
     0x85, 0x03, 0x09, 0x04, 0x95, 0x0f, 0xb1, 0x02,
 #endif
+#endif
+#ifdef HATSU_ACTIONS
+    0x85, 0x04, 0x09, 0x05, 0x95, 0x0f, 0xb1, 0x02,
 #endif
     0xc0,
 };
@@ -53,6 +59,10 @@ static bool unlocked(void) {
 static int report(const struct device *dev, struct usb_setup_packet *setup, int32_t *len,
                   uint8_t **data) {
     static uint8_t reply[16] = {1, 'H', 'S', 1};
+#ifdef HATSU_ACTIONS
+    if (setup->wValue == 0x0304 && setup->wLength >= 16 && unlocked())
+        return actions_get(data, len);
+#endif
 #ifdef HATSU_RADIO
     if (setup->wValue == 0x0303 && setup->wLength >= 16) {
         static uint8_t radio[16] = {3, 'H', 'R', 1};
@@ -86,6 +96,9 @@ static int report(const struct device *dev, struct usb_setup_packet *setup, int3
     reply[10] = status & BIT(31) ? atomic_get(&remote_level) : 255;
 #endif
     reply[11] = (unlocked() ? 1 : 0) | (status & BIT(31) ? 2 : 0);
+#ifdef HATSU_ACTIONS
+    reply[11] |= BIT(3);
+#endif
 #ifdef HATSU_DIAGNOSTICS
     reply[11] |= BIT(2);
 #endif
@@ -104,6 +117,10 @@ static int configure(const struct device *dev, struct usb_setup_packet *setup, i
     if (!(hatsu_status_word() & BIT(31))) {
         return -EAGAIN;
     }
+#endif
+#ifdef HATSU_ACTIONS
+    if (setup->wValue == 0x0304 && *len == 16 && setup->wLength == 16 && unlocked())
+        return actions_set(*data);
 #endif
     if (setup->wValue != 0x0301 || *len != 16 || setup->wLength != 16 || !unlocked()) {
         return -EACCES;
