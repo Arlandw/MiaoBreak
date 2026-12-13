@@ -40,7 +40,7 @@
         <img hidden src="site/photos/switches.jpg" width="1200" height="675" alt="Hatsu thumb cluster and switches seen at an angle">
       </div>
       <div class="bar">
-        <a href="#firmware">Direct Wireless <span>/</span> v1.2</a>
+        <a href="#firmware">ZMK firmware</a>
         <div class="views" role="group" aria-label="Product photos" hidden>
           <button aria-controls="product" aria-label="Previous photo">←</button>
           <output aria-live="polite">01</output>
@@ -142,21 +142,25 @@
   <section class="wrap chapter" id="firmware">
     <div>
       <small>03 / Firmware</small>
-      <h2>Direct Wireless v1.2</h2>
-      <p>The left half handles USB and stores up to three Bluetooth pairings. The right half connects directly to the left.</p>
-      <p><strong>Still on the factory firmware?</strong> Start with the <a class="studio" href="docs/install-guide.html">ZMK installation guide</a>. The first installation requires opening both halves and permanently erases the factory firmware.</p>
-      <p>The download below is for a 52-key Hatsu already running ZMK with the Angry Miao UF2 bootloader.</p>
-      <a class="primary" download href="site/hatsu-v1.2.zip">Download v1.2 <span>↓</span></a>
-      <p class="meta">ZIP · Both halves, checker and recovery guide</p>
-      <p><strong>On v1.1?</strong> Update only the left half over USB. In Companion for Windows, choose <strong>Recovery &rarr; Update firmware &rarr; Wireless / v1.2</strong>.</p>
-      <p><strong>On v1.0?</strong> Update the right half to v1.1 first. Check that J types, then follow the v1.1 instructions above.</p>
-      <a class="line" download href="site/hatsu-v1.1.zip">Previous release · v1.1 ↓</a>
+      <h2>ZMK for the Hatsu</h2>
+      <p>ZMK is open-source firmware for wireless keyboards. MiaoBreak adapts it for the Angry Miao Hatsu so you can save custom layouts, layers and macros directly on the keyboard.</p>
+      <p>The first installation requires opening both halves and using an ST-Link programmer. <strong>This permanently erases the factory firmware.</strong> After that, you can update the Hatsu over USB.</p>
+      <a class="primary" href="docs/install-guide.html">Installation guide <span aria-hidden="true">→</span></a>
     </div>
     <div>
+      <small>Firmware download</small>
+      <p>These files are for the 52-key Hatsu. If you’re starting with a factory keyboard, use the guide to install the Angry Miao UF2 bootloader before copying either file.</p>
+      <a class="primary" download href="site/hatsu-v1.2.zip">Download firmware v1.2 <span>↓</span></a>
+      <p class="meta">ZIP · Both halves, checker and recovery guide</p>
+      <details><summary>Already running MiaoBreak?</summary>
+        <p><strong>From v1.1</strong>, update only the left half over USB. In Companion for Windows, choose <strong>Recovery &rarr; Update firmware &rarr; Wireless / v1.2</strong>.</p>
+        <p><strong>From v1.0</strong>, update the right half to v1.1 first. Check that J types, then follow the v1.1 instructions above.</p>
+        <a class="line" download href="site/hatsu-v1.1.zip">Previous release · v1.1 ↓</a>
+      </details>
       <details><summary>Remap keys in ZMK Studio</summary>
         <p>Connect the left half with a USB data cable. Open <a class="studio" href="https://zmk.studio/">ZMK Studio</a>, connect to the keyboard and press Dot + U to unlock editing. Choose a layer, select a key and save your changes to the keyboard.</p>
       </details>
-      <details open><summary>Before you flash</summary>
+      <details><summary>Check the firmware files and back up your Hatsu</summary>
         <p>Extract the ZIP and run <code>python -B check.py</code> inside it. This checks both files without writing to the keyboard.</p>
         <p>Both halves use the drive name <code>AM_HATSU</code>. Open one drive at a time. Save <code>CURRENT.UF2</code> and <code>INFO_UF2.TXT</code> in separate folders for left and right. Keep these files private. They can contain Bluetooth pairing data.</p>
         <p>Check the backup with <code>python -B check.py "path/to/CURRENT.UF2"</code>. If the checker can’t identify the half, stop. If the firmware already matches, skip that half.</p>
