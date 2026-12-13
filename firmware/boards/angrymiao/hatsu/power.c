@@ -10,6 +10,7 @@
 #include <zmk/pm.h>
 #include <zmk/workqueue.h>
 #include "power_policy.h"
+#include "recovery.h"
 
 BUILD_ASSERT(IS_ENABLED(CONFIG_PM_DEVICE_SYSTEM_MANAGED));
 BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_SLEEP));
@@ -30,7 +31,7 @@ void hatsu_power_peer_activity(void) {
 
 static int note_key(const zmk_event_t *event) {
     const struct zmk_position_state_changed *pos = as_zmk_position_state_changed(event);
-    if (pos->position < 52) {
+    if (pos->source == ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL && pos->position < 52) {
         atomic_set_bit_to(held, pos->position, pos->state);
     }
     hatsu_power_peer_activity();
@@ -60,9 +61,31 @@ static bool matrix_ready(void) {
     return true;
 }
 
+static void check_sleep(struct k_work *work);
+static K_WORK_DELAYABLE_DEFINE(timer_work, check_sleep);
+
+#ifdef HATSU_COMPANION
+static atomic_t sleep_index;
+static const uint8_t minutes[] = {15, 5, 30, 60};
+
+uint8_t hatsu_sleep_index(void) { return atomic_get(&sleep_index); }
+void hatsu_sleep_select(uint8_t index) {
+    if (index < ARRAY_SIZE(minutes) && atomic_set(&sleep_index, index) != index) {
+        hatsu_power_peer_activity();
+        k_work_reschedule(&timer_work, K_MINUTES(minutes[index]));
+    }
+}
+#endif
+
 static uint32_t remaining(void) {
     uint32_t last = atomic_get(&last_use);
+#ifdef HATSU_COMPANION
+    uint32_t limit = minutes[hatsu_sleep_index()] * 60000u;
+    uint32_t age = k_uptime_get_32() - last;
+    return age < limit ? limit - age : 0;
+#else
     return sleep_remaining(k_uptime_get_32(), last);
+#endif
 }
 
 static bool armed(void) {
@@ -76,27 +99,24 @@ static bool armed(void) {
                          down, matrix_ready());
 }
 
-static void check_sleep(struct k_work *work);
-static K_WORK_DELAYABLE_DEFINE(timer_work, check_sleep);
-
 static void check_sleep(struct k_work *work) {
     uint32_t delay = remaining();
     if (!delay && armed()) {
         int rc = zmk_pm_suspend_devices();
         unsigned int key = irq_lock();
         if (rc == 0 && armed()) {
+            hatsu_before_reset();
             sys_poweroff();
         }
         irq_unlock(key);
         zmk_pm_resume_devices();
     }
-    k_work_schedule_for_queue(zmk_workqueue_lowprio_work_q(), &timer_work,
-                              delay ? K_MSEC(delay) : K_SECONDS(30));
+    k_work_schedule(&timer_work, delay ? K_MSEC(delay) : K_SECONDS(30));
 }
 
 static int start_sleep_timer(void) {
     hatsu_power_peer_activity();
-    k_work_schedule_for_queue(zmk_workqueue_lowprio_work_q(), &timer_work, K_MSEC(HATSU_SLEEP_MS));
+    k_work_schedule(&timer_work, K_MSEC(HATSU_SLEEP_MS));
     return 0;
 }
 SYS_INIT(start_sleep_timer, APPLICATION, 99);

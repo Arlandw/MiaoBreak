@@ -117,7 +117,7 @@
                 &none     &none &sys_reset &bootloader
                 &none &none &none
 #endif
-                UNLOCK &bootloader &none &ind 0 &none
+                UNLOCK &bootloader &sys_reset &ind 0 &none
 #ifdef HATSU_PLUS
                 &host 0 0 &host 1 1 &host 2 2 &kp C_PREV &kp C_PLAY_PAUSE &kp C_NEXT
                 &ind 3 &ind 4 &ind 5 &ind 6 &none &none

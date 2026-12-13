@@ -184,6 +184,7 @@ static void paint(struct k_work *work) {
     bool usb = nrf_power_usbregstatus_vbusdet_get(NRF_POWER);
     if ((!ready || usb != last_usb) && initialize(usb)) {
         sleep_lights();
+        k_work_schedule_for_queue(zmk_workqueue_lowprio_work_q(), &redraw, K_SECONDS(1));
         return;
     }
     last_usb = usb;
@@ -252,6 +253,9 @@ void hatsu_lights_command(uint32_t command, uint32_t phase_ms) {
         return;
     }
     if (command & BAR_ENABLED) {
+#ifdef HATSU_COMPANION
+        hatsu_sleep_select((command >> 29) & 3u);
+#endif
         bool restart = command & FX_RESTART;
         command &= ~FX_RESTART;
         if (command & FX_ACTIVE) {

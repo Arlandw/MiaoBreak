@@ -17,6 +17,12 @@ NAMES = {"left": "Hatsu Left", "right": "Hatsu Right", "satellite": "Hatsu Sat L
 PROFILES = ("stock", "enhanced", "enthusiast")
 
 
+def image_role(image):
+    roles = [role for role, label in NAMES.items() if label.encode() + b"\0" in image]
+    check(len(roles) == 1, "Missing or conflicting board markers")
+    return roles[0]
+
+
 def application(raw, side):
     origin, limit = (0x27000, 0xec000) if side == "receiver" else (0x1000, 0xd4000)
     check(len(raw) and len(raw) % 512 == 0, "Truncated UF2")
@@ -32,7 +38,7 @@ def application(raw, side):
     stack, reset = struct.unpack_from("<II", image)
     check(0x20000000 < stack <= 0x20040000 and stack % 8 == 0, "Stack pointer")
     check(reset & 1 and origin < reset < origin + len(image), "Reset vector")
-    check(NAMES[side].encode() + b"\0" in image, "Wrong half")
+    check(image_role(image) == side, "Wrong half")
     return image
 
 
@@ -61,7 +67,7 @@ def check_keys(dts, left, profile):
             check(actual == expected, f"Layer {layer}, position {i}: {actual} != {expected}")
     control = rows[2]
     check(control[12:15] == [f"host {i:#x} {i:#x}" for i in range(3)], "Host selection")
-    check(control[10] == "ind 0x0" and control[9] == "none", "Battery / reset")
+    check(control[10] == "ind 0x0" and control[2] == control[9] == "sys_reset", "Battery / reset")
     check(control[3] == control[8] == "bootloader", "Maintenance shortcuts")
     if left:
         check(control[7] == "studio_unlock", "Missing Studio unlock")
@@ -125,6 +131,18 @@ def verify(folder, side, profile):
     check("CONFIG_ZMK_BOOTMODE_BOOTLOADER_MAGIC_VALUE=0x57" in config, "UF2 magic")
     dts = (z / "zephyr.dts").read_text()
     symbols = (z / "zmk.map").read_text()
+    check("# CONFIG_BT_CTLR_ASSERT_OVERHEAD_START is not set" in config, "Late radio event policy")
+    if not receiver:
+        for flag in ("HW_STACK_PROTECTION", "MPU_STACK_GUARD", "WATCHDOG", "WDT_NRFX", "NRFX_WDT0"):
+            check(f"CONFIG_{flag}=y" in config, flag)
+        for symbol in ("k_sys_fatal_error_handler", "__wrap_sys_reboot", "heartbeat",
+                       "early_escape", "start_watchdog", "start_feeds"):
+            check(re.search(rf"\.text\.{symbol}\s+0x[0-9a-f]+\s+0x[0-9a-f]+ app/libapp\.a\(watchdog.c.obj\)",
+                            symbols), f"Missing watchdog hook {symbol}")
+        check(re.search(r"\.z_init_PRE_KERNEL_10_0_\s+0x\w+\s+0x8 app/libapp\.a\(watchdog.c.obj\)",
+                        symbols), "Early escape priority")
+        check("debounce-press-ms = < 0x5 >;" in dts and
+              "CONFIG_ZMK_KSCAN_DEBOUNCE_PRESS_MS=0" not in config, "Unsafe boot debounce")
     for symbol in ("zmk_usb_init", "usb_enable", "usb_dc_attach"):
         check((f".text.{symbol}\n" in symbols) == central, f"USB role mismatch for {symbol}")
     if not receiver:
@@ -183,6 +201,20 @@ def images():
             yield role, profile, build, name
 
 
+def package_output(path, artifacts, sums):
+    destination = path.resolve()
+    for parent in (destination, *destination.parents):
+        check(not (parent / "CURRENT.UF2").exists(), "Refusing bootloader drive")
+    destination.mkdir(parents=True, exist_ok=True)
+    for item in destination.iterdir():
+        if item.suffix.lower() == ".uf2" or item.name == "SHA256SUMS":
+            check(not item.is_symlink() and (item.name in artifacts or item.name == "SHA256SUMS"),
+                  "Unexpected firmware or symlink in output directory")
+    for name, data in artifacts.items():
+        (destination / name).write_bytes(data)
+    (destination / "SHA256SUMS").write_text(sums)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workspace", type=Path)
@@ -197,17 +229,7 @@ def main():
     check(len(transforms) == 1, "Mismatched split transforms")
     sums = "".join(f"{sha256(data).hexdigest()}  {name}\n" for name, data in artifacts.items())
     if args.package:
-        destination = args.package.resolve()
-        for parent in (destination, *destination.parents):
-            check(not (parent / "CURRENT.UF2").exists(), "Refusing bootloader drive")
-        destination.mkdir(parents=True, exist_ok=True)
-        for item in destination.iterdir():
-            if item.suffix.lower() == ".uf2" or item.name == "SHA256SUMS":
-                check(not item.is_symlink() and (item.name in artifacts or item.name == "SHA256SUMS"),
-                      "Unexpected firmware or symlink in output directory")
-        for name, data in artifacts.items():
-            (args.package / name).write_bytes(data)
-        (args.package / "SHA256SUMS").write_text(sums)
+        package_output(args.package, artifacts, sums)
     print(sums, end="")
 
 

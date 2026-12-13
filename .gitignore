@@ -1,3 +1,7 @@
 **/venv/*
 __pycache__/
 CURRENT.UF2
+.venv-companion/
+companion/build/
+companion/dist/
+companion/*.spec

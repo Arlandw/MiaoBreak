@@ -6,7 +6,7 @@ The [v1.0 baseline](releases/v1.0/README.md) records the Direct Enhanced pair te
 
 * Lights still idle after about 30 seconds. On battery, each half scales the white key LEDs together above a combined PWM value of 432. USB brightness, status bars and the temporary LED test are unchanged.
 * After about 15 minutes without typing, a battery-powered half may enter System OFF. The two timers can differ by several seconds. USB power blocks sleep on that half only. Unplugging after a long idle can allow sleep at the next check. The controller checks for held keys, LED shutdown and armed matrix interrupts before and after suspending devices. Blocked attempts retry after 30 seconds.
-* Tap a Shift key on **each** sleeping half and allow Bluetooth to reconnect before typing. A sleeping radio cannot hear the other half. Wake taps may be lost or reach the host. No settings reset is required.
+* Tap a key on **each** sleeping half and allow Bluetooth to reconnect before typing. A sleeping radio cannot hear the other half. Wake taps may be lost or reach the host. No settings reset is required.
 * To test, check A and J over USB, then on Bluetooth with both cables removed. Keep typing on one side for 16 minutes and check the other side immediately. Then leave both untouched for 16 minutes. Wake each side, type A and J again and check the saved lighting effect. Repeat with the opposite wake order. Confirm sleep current separately. A dark bar alone cannot confirm deep sleep.
 
 ## Historical repair
@@ -45,9 +45,17 @@ The [OEM reference](../docs/stock-hatsu.md) covers all 52 switches on both typin
 | Dot + Tab / A / S | Select Bluetooth host 1 / 2 / 3. Hold for three seconds to clear the selected host profile for pairing. This loses that host bond. |
 | Dot + P | Show the local charge color on each side for three seconds when gauge data is available. |
 | Dot + U | Physically unlock [ZMK Studio](https://zmk.dev/docs/features/studio) over USB on the active central. It relocks after 120 seconds idle or disconnect. No wireless Studio transport. |
-| Dot + W | Restart the left controller. |
+| Dot + W / O | Restart the left / right controller respectively. The mapped reset acts on keypress. |
 | Dot + E / I | Request left / right USB bootloader respectively. |
-| Hold Esc on left or backslash on right during a true power-on | Connect USB power and hold from matrix startup for at least 1.5 seconds. The press must start within the first 500 ms. This works independently of pairing. Confirm each one on hardware before relying on it. |
+| Local Dot + Esc (left) or local Dot + backslash (right) | Hold both keys on the same half for three seconds with a USB data cable connected to that half to request its UF2 drive. |
+| Local Dot + W (left) or local Dot + O (right) | Three-second physical fallback if the mapped reset is unavailable. Works on battery. |
+| Esc (left) or backslash (right) during startup | Hold the corner for 1.5 seconds with USB present. The application probes it before Bluetooth starts and also accepts a press during the first three seconds of scanning. |
+
+**Development builds only.** The local holds use physical positions before Studio mapping or split forwarding. They require a running scanner. Normal mapped key actions may fire first. A cable insertion by itself may leave a battery-powered controller running. The early escape requires actual startup, including wake from System OFF.
+
+Each Hatsu application feeds two hardware watchdog channels every two seconds. A stalled system or low-priority queue is intended to reset the MCU after ten seconds. Fatal errors request immediate reset. After three consecutive failed starts, USB power selects the original UF2 loader. On battery the application enters System OFF with the corner key armed for wake. Connect USB and hold the corner to recover. Normal restarts and sleep clear the failure marker, as do successful feeds from both queues after 15 seconds.
+
+These paths have only been tested offline. They cannot recover a damaged bootloader or an application that fails before it reaches the escape code. Before daily use, confirm same-side recovery with the split offline, a USB loader session longer than the watchdog timeout, and a normal battery sleep and wake. Never disconnect USB during an update.
 
 ### Enhanced
 
@@ -116,13 +124,20 @@ python -B preflight.py "C:\private\left\CURRENT.UF2" . --mode direct --profile s
 python -B preflight.py "C:\private\right\CURRENT.UF2" . --mode direct --profile stock --target direct-right.uf2
 ```
 
-This checks the nine files and their SHA-256 manifest, export framing, installed application, side, requested file and destination bank. It recognizes the repaired legacy pair, earlier Direct Stock, USB Bright Stock/Enhanced calibrated Wave Enhanced, lighting engine and Direct Power builds, and this bundle's Hatsu builds. It refuses unknown images and occupied destination banks on legacy devices. After a rollback, an occupied bank needs manual review. A pass identifies a file only. It cannot verify the connected physical device, authenticate a download or guarantee recovery. It never writes to either controller.
+The suite contains nine files. A Direct Enhanced pair contains two files with a shared variant prefix. Run the following from the west workspace, adjusting the source path as needed.
+
+```bash
+python3 -B "$src/verify_companion.py" radio --check-only
+python3 -B "$src/preflight.py" /private/right/CURRENT.UF2 radio-pair --target radio-right.uf2
+```
+
+The first command checks the two build trees without creating or modifying the pair. The second checks the bundle manifest, UF2 framing, embedded roles, installed application and settings bank. An unlisted build receives a tentative side only if its vectors and unique board marker pass validation. Verify the physical side independently. An occupied target bank blocks selection for unlisted and legacy installations. A matching checksum cannot authenticate a download or establish which physical device is attached.
 
 ### Storage and release checks
 
 The [manifest](west.yml) pins ZMK 603bc3c7 and Zephyr 4.1 at 10ba6d0c. The Hatsu app occupies [0x1000, 0xd4000). Legacy NVS is reserved through 0xdbfff. Direct uses [0xdc000, 0xe3000) and Dongle [0xe3000, 0xea000). Both banks were erased in the two historical exports. The remaining tail and bootloader at 0xf4000 are excluded. Firmware logging and startup bond resets are disabled in the new builds.
 
-Before daily use, verify independent bootloader access and application rollback, then test all switches, Fn inversion, fast rolls, simultaneous cold starts, restart with bond retention, Studio unlocking and relocking, all host slots, range and battery-only operation. Confirm actual LED order and colors, gauge readings, idle draw and wake on both sides. Test receiver mode separately. Studio geometry is approximate. OEM host flashes and shutdown gestures are outstanding. Sleep and wake were reported working before the USB cleanup. Repeat on the final pair and measure idle current. Dot + O does nothing because there is no OEM restore image. Timing, radio performance and lighting parity remain unmeasured.
+Before daily use, verify independent bootloader access and application rollback, then test all switches, Fn inversion, fast rolls, simultaneous cold starts, restart with bond retention, Studio unlocking and relocking, all host slots, range and battery-only operation. Confirm actual LED order and colors, gauge readings, idle draw and wake on both sides. Test receiver mode separately. Studio geometry is approximate. OEM host flashes and shutdown gestures are outstanding. Sleep and wake were reported working before the USB cleanup. Repeat on the final pair and measure idle current. Timing, radio performance and lighting parity remain unmeasured.
 
 ### Build and check
 

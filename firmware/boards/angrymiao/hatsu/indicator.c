@@ -21,12 +21,26 @@
 #include <zmk/workqueue.h>
 
 #include <zephyr/settings/settings.h>
+#ifdef HATSU_COMPANION
+#include "companion.h"
+static atomic_t companion_status;
+static atomic_t sleep_choice;
+#endif
 
 // The active central owns preferences. Batch repeated taps into a single write.
 static atomic_t preferences = ATOMIC_INIT(FX_DEFAULT);
 static atomic_t epoch, restart_effect;
 
 static int load_light(const char *key, size_t len, settings_read_cb read_cb, void *arg) {
+#ifdef HATSU_COMPANION
+    if (!strcmp(key, "sleep")) {
+        uint8_t index;
+        if (len == 1 && read_cb(arg, &index, 1) == 1 && index < 4) {
+            atomic_set(&sleep_choice, index);
+        }
+        return 0;
+    }
+#endif
     if (strcmp(key, "v1") != 0) {
         return -ENOENT;
     }
@@ -42,6 +56,10 @@ SETTINGS_STATIC_HANDLER_DEFINE(hatsu_light, "hatsu_light", NULL, load_light, NUL
 static void save_light(struct k_work *work) {
     uint32_t word = atomic_get(&preferences);
     settings_save_one("hatsu_light/v1", &word, sizeof(word));
+#ifdef HATSU_COMPANION
+    uint8_t index = atomic_get(&sleep_choice);
+    settings_save_one("hatsu_light/sleep", &index, sizeof(index));
+#endif
 }
 static K_WORK_DELAYABLE_DEFINE(save_preferences, save_light);
 
@@ -54,6 +72,20 @@ static K_WORK_DELAYABLE_DEFINE(sync_bar, publish);
 static void queue_status(void) {
     k_work_reschedule_for_queue(zmk_workqueue_lowprio_work_q(), &sync_bar, K_MSEC(12));
 }
+
+#ifdef HATSU_COMPANION
+uint32_t hatsu_preferences(void) { return atomic_get(&preferences); }
+uint8_t hatsu_sleep_choice(void) { return atomic_get(&sleep_choice); }
+uint32_t hatsu_status_word(void) { return atomic_get(&companion_status); }
+void hatsu_apply(uint32_t word, uint8_t index) {
+    atomic_set(&preferences, word);
+    atomic_set(&sleep_choice, index);
+    atomic_set(&epoch, k_uptime_get_32());
+    atomic_set(&restart_effect, 1);
+    k_work_reschedule(&save_preferences, K_SECONDS(2));
+    queue_status();
+}
+#endif
 
 // The BLE transport exposes its connected slots, including both XIAO satellites.
 // Send only state changes and occasional full snapshots to heal dropped updates.
@@ -89,6 +121,10 @@ static void publish(struct k_work *work) {
     if (active) {
         state |= FX_ACTIVE;
     }
+#ifdef HATSU_COMPANION
+    state |= (uint32_t)atomic_get(&sleep_choice) << 29;
+    atomic_set(&companion_status, state | (count == ARRAY_SIZE(sources) ? BIT(31) : 0));
+#endif
     bool restart = atomic_clear(&restart_effect);
     if (restart || state != previous || count != prior_count || retry ||
         (active && now - last_send >= 10000)) {

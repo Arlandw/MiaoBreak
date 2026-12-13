@@ -18,6 +18,7 @@
     kscan0: kscan {
         compatible = "zmk,kscan-gpio-matrix";
         diode-direction = "row2col";
+        debounce-press-ms = <5>;
         wakeup-source;
     };
 };

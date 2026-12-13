@@ -7,6 +7,9 @@ export ZEPHYR_BASE="$PWD/zephyr"
 cc -std=c11 -Wall -Wextra -Werror -I "$src/boards/angrymiao/hatsu" \
     "$src/tests/state.c" -o ./hatsu-state-test
 ./hatsu-state-test
+cc -std=c11 -Wall -Wextra -Werror -I "$src/boards/angrymiao/hatsu" \
+    "$src/tests/recovery.c" -o ./hatsu-recovery-test
+./hatsu-recovery-test
 build_image() {
     local role=$1 profile=$2 name=$1 board=hatsu_$1
     local -a options=() extra=() configs=()

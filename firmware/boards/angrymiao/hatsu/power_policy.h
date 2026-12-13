@@ -20,4 +20,8 @@ static inline uint8_t budget_level(uint8_t level, unsigned sum, bool unlimited) 
     return unlimited || sum <= HATSU_PWM_BUDGET ? level : level * HATSU_PWM_BUDGET / sum;
 }
 
+#ifdef HATSU_COMPANION
+void hatsu_sleep_select(uint8_t index);
+uint8_t hatsu_sleep_index(void);
+#endif
 void hatsu_power_peer_activity(void);
