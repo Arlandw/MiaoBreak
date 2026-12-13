@@ -15,9 +15,9 @@
   <nav class="wrap" aria-label="Main">
     <a class="brand" href="#top"><img src="site/mark.svg" width="38" height="30" alt="">MiaoBreak</a>
     <div>
-      <a href="#keymap">Keymap</a>
-      <a href="#companion">Companion</a>
       <a href="#firmware">Firmware</a>
+      <a href="#companion">Companion</a>
+      <a href="#keymap">Keymap</a>
       <a href="docs/install-guide.html">Install Guide</a>
       <a href="#hardware">Hardware</a>
     </div>
@@ -30,8 +30,8 @@
       <div class="intro">
         <small>Angry Miao &nbsp; / &nbsp; AM Hatsu</small>
         <h1 id="title"><span>ZMK</span> for<br>the Hatsu</h1>
-        <p>Open-source firmware for the AM Hatsu.<br>Edit your layout over USB or Bluetooth.</p>
-        <a class="primary" href="#keymap">View the keymap <span aria-hidden="true">↓</span></a>
+        <p>Open-source firmware for the AM Hatsu.<br>Connect over USB or Bluetooth.</p>
+        <a class="primary" href="#firmware">Get the firmware <span aria-hidden="true">↓</span></a>
       </div>
       <div class="product" id="product">
         <img src="site/photos/shell.jpg" width="1200" height="675" fetchpriority="high" alt="Hatsu’s sculpted silver shell and transparent keycaps">
@@ -40,7 +40,7 @@
         <img hidden src="site/photos/switches.jpg" width="1200" height="675" alt="Hatsu thumb cluster and switches seen at an angle">
       </div>
       <div class="bar">
-        <a href="#firmware">ZMK firmware</a>
+        <a href="docs/install-guide.html">Installation guide</a>
         <div class="views" role="group" aria-label="Product photos" hidden>
           <button aria-controls="product" aria-label="Previous photo">←</button>
           <output aria-live="polite">01</output>
@@ -51,52 +51,51 @@
       </div>
     </div>
   </section>
-  <figure class="scene">
-    <img src="site/photos/split.png" width="1200" height="600" alt="Robotic hands resting on both halves of the Hatsu">
-    <figcaption class="wrap"><span>L &nbsp; / &nbsp; USB + Bluetooth</span><span>R &nbsp; / &nbsp; Wireless split</span></figcaption>
-  </figure>
-  <section id="keymap" aria-labelledby="map-title">
-    <div class="wrap">
-      <div class="map-toolbar">
-        <small>52 keys</small>
-        <div class="layers" role="group" aria-label="Keyboard layer">
-          <button aria-pressed="true">Base</button>
-          <button aria-pressed="false">Function</button>
-          <button aria-pressed="false">Dot</button>
-        </div>
-      </div>
-      <h2 id="map-title">Default keymap</h2>
-      <p id="hint" aria-live="polite">Hold Fn to use the function layer. Tap FnSW to keep it on.</p>
-    </div>
-    <figure>
-      <div class="board">
-        <img src="site/hatsu.svg" alt="Angry Miao Hatsu seen from above, with two sculpted halves and vertical green light bars" width="515" height="202">
-        <svg id="legends" viewBox="40 105 515 202" aria-hidden="true"></svg>
-      </div>
-      <figcaption>
-        <a href="#shortcuts">Find a Dot shortcut ↓</a>
-        <details class="text-map"><summary>Show keys by row</summary><div id="rows"></div></details>
-      </figcaption>
-    </figure>
-  </section>
-  <section class="wrap chapter" id="shortcuts">
+  <section class="wrap chapter" id="firmware">
     <div>
-      <small>01 / Controls</small>
-      <h2>Dot shortcuts</h2>
-      <p>Dot is the outside key on the bottom row of each thumb cluster. Hold it and tap another key. For example, Dot + P shows the charge on both halves.</p>
-      <a class="line" href="#keymap" id="show-dot">Show shortcuts on the keyboard ↑</a>
+      <small>01 / Firmware</small>
+      <h2>ZMK for the Hatsu</h2>
+      <p>MiaoBreak brings ZMK to both halves of the Hatsu. You can switch between three paired Bluetooth devices, set a light bar color for each one and check each half’s battery level.</p>
+      <p>The keyboard stores your layers, macros and shortcuts, so they work even when Companion is closed.</p>
+      <p>The first installation requires opening both halves and using an ST-Link programmer. <strong>This permanently erases the factory firmware.</strong> After that, you can update the Hatsu over USB.</p>
+      <a class="primary" href="docs/install-guide.html">Installation guide <span aria-hidden="true">→</span></a>
     </div>
     <div>
-      <label class="search"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg><input type="search" placeholder="Search keys or actions" aria-label="Search Dot shortcuts"></label>
-      <div id="results" aria-live="polite"></div>
-      <noscript><a href="https://github.com/Arlandw/MiaoBreak/blob/v1.2/firmware/releases/v1.2/README.md">Read the controls guide</a></noscript>
+      <small>Firmware download</small>
+      <p>These files are for the 52-key Hatsu. If you’re starting with a factory keyboard, use the guide to install the Angry Miao UF2 bootloader before copying either file.</p>
+      <a class="primary" download href="site/hatsu-v1.2.zip">Download firmware v1.2 <span>↓</span></a>
+      <p class="meta">ZIP · Both halves, checker and recovery guide</p>
+      <details><summary>Already running MiaoBreak?</summary>
+        <p><strong>From v1.1</strong>, update only the left half over USB. In Companion for Windows, choose <strong>Recovery &rarr; Update firmware &rarr; Wireless / v1.2</strong>.</p>
+        <p><strong>From v1.0</strong>, update the right half to v1.1 first. Check that J types, then follow the v1.1 instructions above.</p>
+        <a class="line" download href="site/hatsu-v1.1.zip">Previous release · v1.1 ↓</a>
+      </details>
+      <details><summary>Remap keys in ZMK Studio</summary>
+        <p>Connect the left half with a USB data cable. Open <a class="studio" href="https://zmk.studio/">ZMK Studio</a>, connect to the keyboard and press Dot + U to unlock editing. Choose a layer, select a key and save your changes to the keyboard.</p>
+      </details>
+      <details><summary>Check the firmware files and back up your Hatsu</summary>
+        <p>Extract the ZIP and run <code>python -B check.py</code> inside it. This checks both files without writing to the keyboard.</p>
+        <p>Both halves use the drive name <code>AM_HATSU</code>. Open one drive at a time. Save <code>CURRENT.UF2</code> and <code>INFO_UF2.TXT</code> in separate folders for left and right. Keep these files private. They can contain Bluetooth pairing data.</p>
+        <p>Check the backup with <code>python -B check.py "path/to/CURRENT.UF2"</code>. If the checker can’t identify the half, stop. If the firmware already matches, skip that half.</p>
+      </details>
+      <details><summary>Manual update and local recovery</summary>
+        <p><strong>Right half (skip on v1.1).</strong> Connect both halves with USB data cables. With the halves linked, hold left Dot and tap I. Back up the drive and confirm it belongs to the right half before copying <code>wireless-right.uf2</code>. After it restarts, check that J types.</p>
+        <p><strong>Left half.</strong> With the left USB cable connected, hold left Dot and tap E. Make a separate backup and confirm the side before copying <code>wireless-left.uf2</code>. After it restarts, test A and J, the lighting, Dot + P and Bluetooth.</p>
+        <p>On v1.1 and later, each half can enter recovery independently over USB. Hold left Dot + Esc or right Dot + backslash for three seconds. Companion can restore a previous application backup for that same half.</p>
+        <p>Keep the factory erase scripts in <code>flashing/</code> away from a working ZMK installation.</p>
+      </details>
+      <details><summary>Battery and wake</summary>
+        <p>Dot + P shows each half’s charge for three seconds. Red means under 25%, amber 25–49%, yellow-green 50–74% and green 75% or more.</p>
+        <p>Lighting idles after about 30 seconds. On battery, the default sleep timer is 15 minutes. Tap a key on each half and wait for reconnection. The first tap may wake the keyboard without typing a character.</p>
+      </details>
+      <a class="line" href="https://github.com/Arlandw/MiaoBreak/releases/tag/v1.2">Release notes and checksums ↗</a>
     </div>
   </section>
   <section class="wrap chapter" id="companion" aria-labelledby="companion-title">
     <div>
       <small>02 / Companion 0.6.1</small>
       <h2 id="companion-title">Hatsu Companion</h2>
-      <p>Drag one key onto another to swap them. Once you apply the change, the Hatsu remembers it, even when you close Companion or switch computers.</p>
+      <p>Companion is the desktop app for MiaoBreak. Use it to configure lighting, check both batteries and change what each key does. On Windows, you can do all three over Bluetooth.</p>
       <a class="primary" href="https://github.com/Arlandw/MiaoBreak/releases/download/v1.2/Hatsu-Companion-0.6.1-Windows-x86_64.zip">Companion for Windows <span>↓</span></a>
       <p class="meta"><a class="studio" href="https://github.com/Arlandw/MiaoBreak/releases/download/v1.2/Hatsu-Companion-0.6.1-Linux-x86_64.tar.gz">Linux x86-64 · USB only · experimental ↓</a></p>
     </div>
@@ -139,43 +138,45 @@
       <a class="line" href="https://github.com/Arlandw/MiaoBreak/blob/v1.2/companion/README.md">Companion manual ↗</a>
     </div>
   </section>
-  <section class="wrap chapter" id="firmware">
+  <figure class="scene">
+    <img src="site/photos/split.png" width="1200" height="600" alt="Robotic hands resting on both halves of the Hatsu">
+    <figcaption class="wrap"><span>L &nbsp; / &nbsp; USB + Bluetooth</span><span>R &nbsp; / &nbsp; Wireless split</span></figcaption>
+  </figure>
+  <section id="keymap" aria-labelledby="map-title">
+    <div class="wrap">
+      <div class="map-toolbar">
+        <small>03 / Keymap</small>
+        <div class="layers" role="group" aria-label="Keyboard layer">
+          <button aria-pressed="true">Base</button>
+          <button aria-pressed="false">Function</button>
+          <button aria-pressed="false">Dot</button>
+        </div>
+      </div>
+      <h2 id="map-title">Default keymap</h2>
+      <p id="hint" aria-live="polite">Hold Fn to use the function layer. Tap FnSW to keep it on.</p>
+    </div>
+    <figure>
+      <div class="board">
+        <img src="site/hatsu.svg" alt="Angry Miao Hatsu seen from above, with two sculpted halves and vertical green light bars" width="515" height="202">
+        <svg id="legends" viewBox="40 105 515 202" aria-hidden="true"></svg>
+      </div>
+      <figcaption>
+        <a href="#shortcuts">Find a Dot shortcut ↓</a>
+        <details class="text-map"><summary>Show keys by row</summary><div id="rows"></div></details>
+      </figcaption>
+    </figure>
+  </section>
+  <section class="wrap chapter" id="shortcuts">
     <div>
-      <small>03 / Firmware</small>
-      <h2>ZMK for the Hatsu</h2>
-      <p>ZMK is open-source firmware for wireless keyboards. MiaoBreak adapts it for the Angry Miao Hatsu so you can save custom layouts, layers and macros directly on the keyboard.</p>
-      <p>The first installation requires opening both halves and using an ST-Link programmer. <strong>This permanently erases the factory firmware.</strong> After that, you can update the Hatsu over USB.</p>
-      <a class="primary" href="docs/install-guide.html">Installation guide <span aria-hidden="true">→</span></a>
+      <small>Controls</small>
+      <h2>Dot shortcuts</h2>
+      <p>Dot is the outside key on the bottom row of each thumb cluster. Hold it and tap another key. For example, Dot + P shows the charge on both halves.</p>
+      <a class="line" href="#keymap" id="show-dot">Show shortcuts on the keyboard ↑</a>
     </div>
     <div>
-      <small>Firmware download</small>
-      <p>These files are for the 52-key Hatsu. If you’re starting with a factory keyboard, use the guide to install the Angry Miao UF2 bootloader before copying either file.</p>
-      <a class="primary" download href="site/hatsu-v1.2.zip">Download firmware v1.2 <span>↓</span></a>
-      <p class="meta">ZIP · Both halves, checker and recovery guide</p>
-      <details><summary>Already running MiaoBreak?</summary>
-        <p><strong>From v1.1</strong>, update only the left half over USB. In Companion for Windows, choose <strong>Recovery &rarr; Update firmware &rarr; Wireless / v1.2</strong>.</p>
-        <p><strong>From v1.0</strong>, update the right half to v1.1 first. Check that J types, then follow the v1.1 instructions above.</p>
-        <a class="line" download href="site/hatsu-v1.1.zip">Previous release · v1.1 ↓</a>
-      </details>
-      <details><summary>Remap keys in ZMK Studio</summary>
-        <p>Connect the left half with a USB data cable. Open <a class="studio" href="https://zmk.studio/">ZMK Studio</a>, connect to the keyboard and press Dot + U to unlock editing. Choose a layer, select a key and save your changes to the keyboard.</p>
-      </details>
-      <details><summary>Check the firmware files and back up your Hatsu</summary>
-        <p>Extract the ZIP and run <code>python -B check.py</code> inside it. This checks both files without writing to the keyboard.</p>
-        <p>Both halves use the drive name <code>AM_HATSU</code>. Open one drive at a time. Save <code>CURRENT.UF2</code> and <code>INFO_UF2.TXT</code> in separate folders for left and right. Keep these files private. They can contain Bluetooth pairing data.</p>
-        <p>Check the backup with <code>python -B check.py "path/to/CURRENT.UF2"</code>. If the checker can’t identify the half, stop. If the firmware already matches, skip that half.</p>
-      </details>
-      <details><summary>Manual update and local recovery</summary>
-        <p><strong>Right half (skip on v1.1).</strong> Connect both halves with USB data cables. With the halves linked, hold left Dot and tap I. Back up the drive and confirm it belongs to the right half before copying <code>wireless-right.uf2</code>. After it restarts, check that J types.</p>
-        <p><strong>Left half.</strong> With the left USB cable connected, hold left Dot and tap E. Make a separate backup and confirm the side before copying <code>wireless-left.uf2</code>. After it restarts, test A and J, the lighting, Dot + P and Bluetooth.</p>
-        <p>On v1.1 and later, each half can enter recovery independently over USB. Hold left Dot + Esc or right Dot + backslash for three seconds. Companion can restore a previous application backup for that same half.</p>
-        <p>Keep the factory erase scripts in <code>flashing/</code> away from a working ZMK installation.</p>
-      </details>
-      <details><summary>Battery and wake</summary>
-        <p>Dot + P shows each half’s charge for three seconds. Red means under 25%, amber 25–49%, yellow-green 50–74% and green 75% or more.</p>
-        <p>Lighting idles after about 30 seconds. On battery, the default sleep timer is 15 minutes. Tap a key on each half and wait for reconnection. The first tap may wake the keyboard without typing a character.</p>
-      </details>
-      <a class="line" href="https://github.com/Arlandw/MiaoBreak/releases/tag/v1.2">Release notes and checksums ↗</a>
+      <label class="search"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg><input type="search" placeholder="Search keys or actions" aria-label="Search Dot shortcuts"></label>
+      <div id="results" aria-live="polite"></div>
+      <noscript><a href="https://github.com/Arlandw/MiaoBreak/blob/v1.2/firmware/releases/v1.2/README.md">Read the controls guide</a></noscript>
     </div>
   </section>
   <section class="wrap chapter" id="hardware">
