@@ -1,5 +1,9 @@
 # Hatsu firmware
 
+## Direct Wireless v1.2
+
+See the [v1.2 files and upgrade guide](releases/v1.2/README.md). Build the radio pair as below, then run `bash "$src/build-actions.sh" --wireless` in the pinned west workspace. The output in `wireless-pair` uses the v1.1 right. Run `python -B firmware/tests/wireless_host.py` in the Linux Companion environment to test the transport against the Companion client.
+
 ## Direct Enhanced v1.1
 
 Use the [v1.1 pair and upgrade guide](releases/v1.1/README.md) for live Companion actions. From the pinned west workspace, build the radio pair with `bash "$src/build-companion.sh" --radio` first, then run `bash "$src/build-actions.sh"`, where `src` is the absolute firmware directory. The second script adapts an isolated copy of the pinned ZMK app, tests the live hooks and builds the left. It checks the right against the exact RC1 hash. The results are in `actions-pair`. Run `python -B firmware/tests/actions_host.py` from the repository root in the Linux Companion environment for the host transport tests.

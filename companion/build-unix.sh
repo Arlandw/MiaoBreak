@@ -2,7 +2,7 @@
 # Run from an environment containing the pinned requirements. Build natively.
 set -euo pipefail
 cd "$(dirname "$0")"
-version=0.5.4
+version=0.6.1
 os=$(uname -s)
 arch=$(uname -m)
 out="${HATSU_OUTPUT:-$PWD/dist/$version}"

@@ -1037,8 +1037,8 @@ Strict safety rules:
         <li><input type="checkbox" id="c1_1"><div class="step-body"><strong>Verify OpenOCD runs</strong> in your terminal:
           <div class="codeblock"><pre>openocd --version</pre><button class="copy-btn">Copy</button></div>
         </div></li>
-        <li><input type="checkbox" id="c1_2"><div class="step-body"><strong>Verify your ZMK <code>.uf2</code> pair</strong> (Right: <code>firmware/releases/v1.1/actions-right.uf2</code>, Left: <code>firmware/releases/v1.1/actions-left.uf2</code>, or your custom <code>radio-right.uf2</code> / <code>radio-left.uf2</code>):
-          <div class="codeblock"><pre>python -B firmware/releases/v1.1/check.py</pre><button class="copy-btn">Copy</button></div>
+        <li><input type="checkbox" id="c1_2"><div class="step-body"><strong>Verify your ZMK <code>.uf2</code> pair</strong> (Right: <code>firmware/releases/v1.2/wireless-right.uf2</code>, Left: <code>firmware/releases/v1.2/wireless-left.uf2</code>, or your custom <code>radio-right.uf2</code> / <code>radio-left.uf2</code>):
+          <div class="codeblock"><pre>python -B firmware/releases/v1.2/check.py</pre><button class="copy-btn">Copy</button></div>
         </div></li>
       </ul>
     </div>
@@ -1210,14 +1210,14 @@ Strict safety rules:
       <h3>Right half first</h3>
       <ul class="checklist">
         <li><input type="checkbox" id="c5_1"><div class="step-body">Confirm <strong>Left is unplugged</strong> and <strong>both batteries are unplugged</strong>. Plug USB-C into the <strong>RIGHT half</strong> → wait for <code>AM_HATSU</code> to mount.</div></li>
-        <li><input type="checkbox" id="c5_2"><div class="step-body">Copy <strong>ONLY</strong> your Right firmware (<code>actions-right.uf2</code> or <code>radio-right.uf2</code>) onto <code>AM_HATSU</code>. Do not disturb the cable while copying.</div></li>
+        <li><input type="checkbox" id="c5_2"><div class="step-body">Copy <strong>ONLY</strong> your Right firmware (<code>wireless-right.uf2</code> or <code>radio-right.uf2</code>) onto <code>AM_HATSU</code>. Do not disturb the cable while copying.</div></li>
         <li><input type="checkbox" id="c5_3"><div class="step-body">Wait 2–5 s for <code>AM_HATSU</code> to auto-eject. <em>(Normal: Right disappears from USB and links wirelessly to Left.)</em> <strong>Unplug Right's USB-C.</strong></div></li>
       </ul>
 
       <h3>Left half second</h3>
       <ul class="checklist">
         <li><input type="checkbox" id="c5_4"><div class="step-body">Confirm <strong>Right is unplugged</strong> and <strong>both batteries are unplugged</strong>. Plug USB-C into the <strong>LEFT half</strong> → wait for <code>AM_HATSU</code> to mount.</div></li>
-        <li><input type="checkbox" id="c5_5"><div class="step-body">Copy <strong>ONLY</strong> your Left firmware (<code>actions-left.uf2</code> or <code>radio-left.uf2</code>) onto <code>AM_HATSU</code>.</div></li>
+        <li><input type="checkbox" id="c5_5"><div class="step-body">Copy <strong>ONLY</strong> your Left firmware (<code>wireless-left.uf2</code> or <code>radio-left.uf2</code>) onto <code>AM_HATSU</code>.</div></li>
         <li><input type="checkbox" id="c5_6"><div class="step-body">Wait 2–5 s for <code>AM_HATSU</code> to vanish and your PC to recognize <strong>Hatsu Left</strong>. <strong>LEAVE Left USB-C plugged in.</strong></div></li>
       </ul>
     </div>
@@ -1246,11 +1246,11 @@ Strict safety rules:
     <div class="chapter-aside">
       <small class="eyebrow">08 / Everyday Updates</small>
       <h2>USB-only from now on</h2>
-      <p><a href="https://github.com/Arlandw/MiaoBreak/releases/tag/v1.1">Get v1.1 and Companion</a>. Choose <strong>Recovery &rarr; Update firmware</strong>. Once installed, use <strong>Edit keymap &rarr; Advanced actions</strong> for macros, combos, tap dance and hold-tap timing without a restart.</p>
+      <p><a href="https://github.com/Arlandw/MiaoBreak/releases/tag/v1.2">Get v1.2 and Companion</a>. Choose <strong>Recovery &rarr; Update firmware</strong>. Once installed, use <strong>Edit keymap &rarr; Advanced actions</strong> for macros, combos, tap dance and hold-tap timing without a restart.</p>
       <p>Never run <code>flash.bat</code> / SWD again. Normal <code>.uf2</code> updates preserve your Bluetooth pairings, ZMK Studio remaps, lighting preferences, and bootloader.</p>
       <div class="callout">
         <span class="tag">Safe Update Order</span>
-        From v1.1 RC1, update only the left. For a full pair, update <strong>Right first (<code>Dot + I</code>)</strong>, test <code>J</code>, then update <strong>Left second (<code>Dot + E</code>)</strong>. Save <code>CURRENT.UF2</code> + <code>INFO_UF2.TXT</code> privately before copying, and never unplug <code>AM_HATSU</code> without finishing a valid same-side copy.
+        From v1.1 or v1.1 RC1, update only the left using Wireless / v1.2 over USB. On Windows, disconnect USB after updating and tap Dot + X then Dot + U to edit over Bluetooth. For a full pair, update <strong>Right first (<code>Dot + I</code>)</strong>, test <code>J</code>, then update <strong>Left second (<code>Dot + E</code>)</strong>. Save <code>CURRENT.UF2</code> + <code>INFO_UF2.TXT</code> privately before copying, and never unplug <code>AM_HATSU</code> without finishing a valid same-side copy.
       </div>
     </div>
     <div class="chapter-main">
@@ -1299,7 +1299,7 @@ Strict safety rules:
       </details>
       <details>
         <summary>Right half enumerates as a USB keyboard (<code>Hatsu Left</code>)</summary>
-        <p>You accidentally flashed the Left <code>.uf2</code> onto the Right half. Recover without opening the case: unplug the real Left half, leave Right on USB-C, press <strong>Right <code>Dot + I</code></strong> to reopen <code>AM_HATSU</code>, and copy <code>actions-right.uf2</code>.</p>
+        <p>You accidentally flashed the Left <code>.uf2</code> onto the Right half. Recover without opening the case: unplug the real Left half, leave Right on USB-C, press <strong>Right <code>Dot + I</code></strong> to reopen <code>AM_HATSU</code>, and copy <code>wireless-right.uf2</code>.</p>
       </details>
       <details>
         <summary>Accidentally copied a folder or wrong file onto <code>AM_HATSU</code></summary>

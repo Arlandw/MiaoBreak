@@ -92,7 +92,7 @@ def check_keys(dts, left, profile):
     check(coords[0] == 0x804 and coords[11] == 0x502, "Recovery corners")
 
 
-def verify(folder, side, profile):
+def verify(folder, side, profile, *, wireless=False):
     z = folder / "zephyr"
     config = set((z / ".config").read_text().splitlines())
     receiver = side == "receiver"
@@ -119,8 +119,10 @@ def verify(folder, side, profile):
         count = 2 if receiver else 1
         check(f"CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS={count}" in config, "Peripheral count")
     check(("CONFIG_ZMK_BATTERY_REPORTING=y" in config) != receiver, "Local sensor")
+    check(not wireless or (side == "left" and profile == "enhanced"), "Wireless Direct role")
+    check(("CONFIG_ZMK_STUDIO_TRANSPORT_BLE=y" in config) == wireless, "Studio BLE transport")
     for flag in ["LOG", "ZMK_BLE_CLEAR_BONDS_ON_START", "ZMK_SETTINGS_RESET_ON_START",
-                 "ZMK_USB_LOGGING", "ZMK_RTT_LOGGING", "ZMK_STUDIO_TRANSPORT_BLE", "ZMK_SLEEP"]:
+                 "ZMK_USB_LOGGING", "ZMK_RTT_LOGGING", "ZMK_SLEEP"]:
         check(f"CONFIG_{flag}=y" not in config, flag)
     for flag in ["ZMK_SPLIT_BLE", "SETTINGS_NVS", "RETENTION_BOOT_MODE"]:
         check(f"CONFIG_{flag}=y" in config, flag)

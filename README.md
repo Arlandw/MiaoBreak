@@ -1,21 +1,23 @@
 # MiaoBreak · Full ZMK on the Hatsu
 
-**Direct Enhanced v1.1** brings live keymap editing, macros, combos, tap dance and adjustable hold-tap timing to both halves of the 52-key Angry Miao Hatsu. Save in Companion and try the change immediately. The keyboard runs your settings over USB or Bluetooth with the app closed.
+**Direct Wireless v1.2** lets you edit all 52 keys on the Angry Miao Hatsu over Bluetooth from a paired Windows PC. Save a remap, try it immediately and close Companion. The keyboard runs your layout, macros, combos and tap dances on its own.
 
 ![Hatsu split keyboard with graphite shells and mint light bars](site/hatsu.svg)
 
-**[Download v1.1](https://github.com/Arlandw/MiaoBreak/releases/download/v1.1/hatsu-v1.1.zip)** · [Companion for Windows](https://github.com/Arlandw/MiaoBreak/releases/download/v1.1/Hatsu-Companion-0.5.4-Windows-x86_64.zip) · [Experimental Linux package](https://github.com/Arlandw/MiaoBreak/releases/download/v1.1/Hatsu-Companion-0.5.4-Linux-x86_64.tar.gz) · [Release notes and checksums](https://github.com/Arlandw/MiaoBreak/releases/tag/v1.1)
+**[Download v1.2](https://github.com/Arlandw/MiaoBreak/releases/download/v1.2/hatsu-v1.2.zip)** · [Companion for Windows](https://github.com/Arlandw/MiaoBreak/releases/download/v1.2/Hatsu-Companion-0.6.1-Windows-x86_64.zip) · [Experimental Linux package](https://github.com/Arlandw/MiaoBreak/releases/download/v1.2/Hatsu-Companion-0.6.1-Linux-x86_64.tar.gz) · [Release notes and checksums](https://github.com/Arlandw/MiaoBreak/releases/tag/v1.2)
 
 This release is for keyboards already running ZMK with the Angry Miao UF2 bootloader. The left half handles USB, Bluetooth and ZMK Studio. The right half connects wirelessly to the left.
 
-**Upgrading from v1.1 RC1?** Only the left application changed. From v1.0, update right first and left second. Follow the [USB update and recovery guide](firmware/releases/v1.1/README.md). Keep the [v1.0 baseline](site/hatsu-v1.0.zip) for rollback.
+**Already on v1.1?** Update only the left half over USB. In Windows Companion choose **Recovery → Update firmware → Wireless / v1.2**. From v1.0, update the right to v1.1 first. See the [update and recovery guide](firmware/releases/v1.2/README.md). The [v1.1 downloads](https://github.com/Arlandw/MiaoBreak/releases/tag/v1.1) remain available.
 
 > [!WARNING]
 > The scripts in `flashing/` erase the controller. Keep them away from a working ZMK installation.
 
-## Hatsu Companion 0.5.4
+## Hatsu Companion 0.6.1
 
-Connect the left half by USB, close any browser Studio tab, press **Dot + Z** and then **Dot + U**. Choose **Edit keymap → Read keyboard**. Drag to swap keys, undo changes, export a profile or review edits before saving. [ZMK Studio](https://zmk.studio/) remains available.
+On Windows, unplug left USB, tap **Dot + X** to use the paired Bluetooth connection and **Dot + U** to unlock. Choose **Edit keymap → Read keyboard**. Drag keys to swap them, review the edits and apply. For USB, connect the left half and select **Dot + Z** before unlocking. [ZMK Studio](https://zmk.studio/) still works over USB.
+
+**Apply to Hatsu** starts a three-second countdown for lighting and sleep. Companion reads the profile again from the same keyboard before displaying **Verified on keyboard**. Windows supports both transports. Linux is experimental and USB-only. macOS is source-only with USB.
 
 Open **Advanced actions → Read actions** for the onboard settings. These examples are optional and slots start empty.
 
@@ -44,17 +46,17 @@ Open [index.html](index.html) in a browser from a local checkout to switch betwe
 | Tap a key on each sleeping half | Wake both sides and wait for reconnection |
 | Hold local Dot + Esc on left or Dot + backslash on right for three seconds | Enter that half’s bootloader with USB connected |
 
-[Release shortcuts and recovery steps](firmware/releases/v1.1/README.md#controls-and-recovery)
+[Release shortcuts and recovery steps](firmware/releases/v1.2/README.md#controls-and-recovery)
 
 ## Checking a release
 
 Run `python -B check.py` inside the extracted download, or run this from the repository root.
 
 ```sh
-python -B firmware/releases/v1.1/check.py
+python -B firmware/releases/v1.2/check.py
 ```
 
-The checker verifies both applications without writing to a device. Follow the [backup and restore sequence](firmware/releases/v1.1/README.md#manual-update) before copying files. Both halves use the same drive name.
+The checker verifies both applications without writing to a device. Follow the [backup and restore sequence](firmware/releases/v1.2/README.md#manual-update) before copying files. Both halves use the same drive name.
 
 ## Development and hardware
 

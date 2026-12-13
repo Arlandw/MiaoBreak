@@ -53,7 +53,7 @@ class Profiles(unittest.TestCase):
             for pending in (True,False):
                 d.saving = True
                 d.job = Mock()
-                d.job.result.return_value = sample(),pending
+                d.job.result.return_value = sample(),pending,b"endpoint"
                 d.finish()
                 self.assertEqual("Dot + W" in d.status.text(),pending)
                 self.assertEqual("active now" in d.status.text(),not pending)

@@ -26,7 +26,7 @@ def row(layout):
 def current():
     name, port, _ = device.controller()
     if not port:
-        raise ValueError("Connect the central controller by USB and close ZMK Studio.")
+        raise ValueError("Connect Hatsu Left and close ZMK Studio.")
     return device.studio(port, name)
 
 
@@ -37,7 +37,7 @@ def backup_folder():
 def save(snapshot, draft):
     name, port, _ = device.controller()
     if not port or name != snapshot["controller"]:
-        raise ValueError("Reconnect the original keyboard over USB.")
+        raise ValueError("Reconnect the original keyboard.")
     return device.apply_layout(port, snapshot, draft, lambda s:keymap.backup(backup_folder(), s))
 
 
@@ -132,7 +132,7 @@ class Editor(QDialog):
         foot.addWidget(self.apply)
         self.layers.group.button(layer).setChecked(True)
         self.reset(parent.snapshot or keymap.reference())
-        self.status.setText("Select USB with Dot + Z, unlock with Dot + U, then read the keyboard." if not parent.snapshot
+        self.status.setText("Select Bluetooth with Dot + X or USB with Dot + Z. Tap Dot + U, then read." if not parent.snapshot
                             else "Edits stay on this computer until you apply them.")
 
     def actions(self):

@@ -2,8 +2,9 @@
 from pathlib import Path
 import subprocess
 import tempfile
+import sys
 
-src = Path("actions-src/app/src")
+src = Path(sys.argv[1] if len(sys.argv)>1 else "actions-src") / "app/src"
 board = Path(__file__).resolve().parents[1] / "boards/angrymiao/hatsu"
 combo = (src / "combo.c").read_text()
 

@@ -35,6 +35,8 @@ def button(caption, slot, style="", cls=QPushButton):
 
 
 def review(source, side, root, local):
+    if source == updater.WIRELESS_LABEL and side != "left":
+        raise ValueError("Wireless v1.2 updates only the left. Keep the v1.1 right.")
     pair = None
     if source == LOCAL:
         pair = updater.local_pair(local)
@@ -172,6 +174,10 @@ class FirmwareDialog(QDialog):
             item.style().polish(item)
 
     def reset(self):
+        wireless = self.source.currentText() == updater.WIRELESS_LABEL
+        if wireless and self.side.currentIndex()!=1:
+            self.side.setCurrentIndex(1)
+            return
         self.arrival.stop()
         self.waiting_for_drive = True
         self.step(0)
@@ -188,6 +194,8 @@ class FirmwareDialog(QDialog):
         self.note.setText("Once AM_HATSU is mounted, click Scan drive." if sys.platform != "win32" else
                           "From v1.1 RC1, choose Left only. From v1.0, start on the right." if right
                           else "Finish the right half first. Scanning only reads the drive.")
+        if wireless:
+            self.note.setText("Wireless editing on Windows. Keep the v1.1 right. Firmware updates always require USB.")
 
     def open_backups(self):
         directory = self.last_folder or self.root

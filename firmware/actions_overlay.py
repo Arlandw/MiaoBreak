@@ -1,8 +1,9 @@
 """Adapt the pinned ZMK copy in the build directory only. Keep native event ordering."""
 from pathlib import Path
 import re
+import sys
 
-src = Path("actions-src/app/src")
+src = Path(sys.argv[1] if len(sys.argv)>1 else "actions-src") / "app/src"
 common = """
 #include "actions.h"
 #define PRESS(k) ((struct zmk_behavior_binding){.behavior_dev = DEVICE_DT_NAME(DT_NODELABEL(kp)), .param1 = (k)})

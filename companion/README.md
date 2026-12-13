@@ -1,4 +1,17 @@
-# Hatsu Companion 0.5.4 for Direct Enhanced v1.1
+# Hatsu Companion 0.6.1
+
+## Wireless Direct on Windows
+
+When you apply lighting or sleep settings, keep the keyboard connected through the three-second countdown. **Verified on keyboard** means a fresh read from the same keyboard matched the complete profile. The firmware reports active settings. To check persistence, read again after restarting the keyboard. If verification fails, Companion keeps your preview and never automatically retries a write.
+
+Wireless editing requires the v1.2 left application and the existing v1.1 right. Keep a v1.1 rollback and export your layout and actions before updating. Firmware transfers, bootloader operations and rollback still require USB.
+
+1. In Recovery → Update firmware choose **Wireless / v1.2**. Confirm Left and follow the USB backup and verification steps below. Leave the right on v1.1.
+2. Use the Hatsu Bluetooth slot already paired with this PC. Disconnect left USB and tap **Dot + X**. Confirm that typing works. Companion looks for a single connected, paired **Hatsu Left**. It does not pair devices. USB takes priority when attached.
+3. Check for **Bluetooth** in the header. Press **Dot + U** on the keyboard, choose **Edit keymap → Read keyboard** and export the layout. Try a small change, review and apply, then read back. You can also use **Advanced actions**, lighting, sleep and battery details over this link.
+4. Switching computers, disconnecting or leaving Studio idle can lock editing. Unlock again before making changes. If a transfer is interrupted, reconnect and read back before retrying. If the service is missing after an update, reconnect Bluetooth or use USB and Dot + Z.
+
+Wireless editing uses Companion's own Bluetooth service on the existing keyboard connection. Browser Studio remains available over USB. The instructions below also cover stable Direct v1.1 over USB.
 
 Windows is the hardware-tested platform. Linux x86-64 is experimental. macOS is available from source only.
 
@@ -21,7 +34,7 @@ The macOS and Linux updater paths are experimental. They have synthetic disk tes
 
 ## Edit your keymap
 
-1. Connect Hatsu Left by USB. Close any browser Studio tab. Use Dot + Z for USB and Dot + U to unlock, then select **Edit keymap → Read keyboard**. The first view without a read is an offline Enhanced draft.
+1. Close any browser Studio tab. Select a paired Windows PC with Dot + X on v1.2, or connect Hatsu Left by USB and press Dot + Z. Press Dot + U to unlock, then select **Edit keymap → Read keyboard**. The first view without a read is an offline Enhanced draft.
 2. Choose Base, Fn or Dot. Click a key and search for its replacement. Double-click an action or select **Assign to key**. For a keyboard action, the menu below the list offers modifiers, Mod-Tap and Layer-Tap when supported. Drag one key onto another to swap the two assignments on that layer.
 3. Amber marks show edits. Use Undo, Redo or Revert to revise the draft. **Enhanced defaults** loads the three v1.1 RC1 Enhanced layers locally. It does not reset firmware, Bluetooth bonds or lighting. **Export** saves a named JSON profile. **Import** maps behaviors by name and leaves the result in the draft for review.
 4. Choose **Review & apply**. Check the old and new assignments, release the keys and choose **Save**. Unlock again with Dot + U if needed. The editor verifies the controller and original layout, checks for pending Studio changes, and creates a local JSON backup in **Backups**. It stages only edited bindings, compares them with the draft, saves and reads them back. No firmware flash is needed.
@@ -32,7 +45,7 @@ Offline edits carry over to corresponding positions on the first read. Unedited 
 ## Advanced actions on Direct
 
 Open **Edit keymap → Advanced actions**. You can draft and export an actions JSON on any version.
-Use **Direct Enhanced / v1.1** in the updater. If you already have v1.1 RC1, only the left firmware changes.
+Live actions work on v1.1 and v1.2. Choose **Wireless / v1.2** on Windows for Bluetooth editing. If you already have v1.1 RC1, only the left firmware changes.
 The right half uses the same verified image as RC1.
 
 1. Press Dot + U and select **Read actions**. Export your existing profile before replacing it.
@@ -89,11 +102,11 @@ Connect the left half over USB. The right half communicates with the left wirele
 * **Device** reads a snapshot over the existing Studio port. **Edit keymap** opens the same built-in editor as the keyboard view. Dot is an outer bottom thumb key. Studio locks again after inactivity. The port is released after each operation.
 * **Recovery** opens the updater and offers separate read-only baseline checks, export identification and private backup tools.
 
-## Lighting and sleep on v1.1
+## Lighting and sleep on v1.1 and v1.2
 
 Direct Enhanced v1.1 adds a USB feature report on the left and sends the sleep choice to the right. Keep v1.0 and private backups available. Neither image is for a receiver.
 
-With that pair, the app polls battery levels, split status and settings over USB. A dash means unavailable. The right value is the last reported sample. Press Dot + U to allow writes and wake both halves. Apply sends the entire lighting and sleep profile to the left, reads back its settings and schedules storage. Allow three seconds before restarting. The right receives the timer on connection and reverts to 15 minutes on a cold boot until the next sync. Left confirmation does not prove the right received it. Selecting 5, 15, 30 or 60 minutes only affects battery operation.
+With that pair, the app polls battery levels, split status and settings over USB. A dash means unavailable. The right value is the last reported sample. Press Dot + U to allow writes and wake both halves. Apply sends the entire lighting and sleep profile to the left, reads back its settings and schedules storage. Wait for the countdown and readback before restarting. The right receives the timer on connection and reverts to 15 minutes on a cold boot until the next sync. Left confirmation does not prove the right received it. Selecting 5, 15, 30 or 60 minutes only affects battery operation.
 
 ## Building from source
 
@@ -111,4 +124,4 @@ On macOS or Linux use a native Python 3.11 or 3.12 interpreter. Build on the tar
     python -m pip install -r companion/requirements.txt
     bash companion/build-unix.sh
 
-The build runs unit tests and a packaged UI self-test. The Unix build writes an archive and checksum under `companion/dist/0.5.4/`. Verify the downloaded archive from that directory using `shasum -a 256 -c *.zip.sha256` on macOS or `sha256sum -c *.tar.gz.sha256` on Linux. No bootloader drive or keyboard is needed for the self-test.
+The build runs unit tests and a packaged UI self-test. The Unix build writes an archive and checksum under `companion/dist/0.6.1/`. Verify the downloaded archive from that directory using `shasum -a 256 -c *.zip.sha256` on macOS or `sha256sum -c *.tar.gz.sha256` on Linux. No bootloader drive or keyboard is needed for the self-test.

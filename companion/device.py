@@ -1,4 +1,5 @@
-"""Hatsu USB transport. Lighting uses vendor HID. Keymap edits use the Studio transaction below."""
+"""Hatsu USB and paired Bluetooth transports for settings and Studio."""
+import wireless
 import struct
 from hashlib import sha256
 import time
@@ -40,7 +41,7 @@ DIRECT = "Hatsu Left"
 RECEIVER = "Hatsu Receiver"
 
 
-def controller():
+def controller(*, usb_only=False):
     devices = [d for d in hid.enumerate(VID, PID)
                if d["product_string"] in (DIRECT, RECEIVER)
                and (d.get("interface_number", -1) >= 0 or sys.platform == "darwin")]
@@ -50,6 +51,10 @@ def controller():
         raise ValueError("Connect one Hatsu at a time.")
     if RECEIVER in products:
         return None, None, None
+    if not products and sys.platform == "win32" and not usb_only:
+        endpoint = wireless.discover()
+        if endpoint:
+            return DIRECT, endpoint, endpoint.encode()
     ports = [p.device for p in comports() if (p.vid, p.pid) == (VID, PID)
              and (p.serial_number or "").upper() in ids]
     if sys.platform == "darwin":
@@ -62,12 +67,22 @@ def controller():
 
 def discover():
     """Direct only. Do not accept the receiver as proof of a Direct reconnect."""
-    name, port, vendor = controller()
+    name, port, vendor = controller(usb_only=True)
     return (True, port, vendor) if name == DIRECT else (False, None, None)
 
 
+def feature_device(path):
+    return wireless.Port() if path.startswith(wireless.PREFIX.encode()) else hid.device()
+
+
+def studio_port(name):
+    if name.startswith(wireless.PREFIX):
+        return wireless.Port(name)
+    return Serial(name, 115200, timeout=0.1, write_timeout=1)
+
+
 def exchange(path, profile=None, diagnostics=False):
-    dev = hid.device()
+    dev = feature_device(path)
     try:
         try:
             dev.open_path(path)
@@ -270,7 +285,7 @@ class Session:
 
 
 def studio(port_name, expected=DIRECT):
-    with Serial(port_name, 115200, timeout=0.1, write_timeout=1) as port:
+    with studio_port(port_name) as port:
         time.sleep(0.15)
         return Session(port).snapshot(expected)
 
@@ -281,7 +296,7 @@ def apply_layout(port_name, original, draft, backup):
     edits = changes(original, draft)
     if not edits or not original.get("identity"):
         raise ValueError("Read this keyboard before applying a changed layout.")
-    with Serial(port_name, 115200, timeout=0.1, write_timeout=1) as port:
+    with studio_port(port_name) as port:
         time.sleep(.15)
         session = Session(port)
         current = session.snapshot(original["controller"])

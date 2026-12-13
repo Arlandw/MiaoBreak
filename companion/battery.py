@@ -48,11 +48,11 @@ def readings(state):
     pair = []
     for i, side in enumerate(("left","right")):
         if not state:
-            sample = missing("USB unavailable")
+            sample = missing("Keyboard unavailable")
         elif i and not state["split"]:
             sample = missing("Split offline")
         elif state.get("report_error"):
-            sample = missing("USB report error")
+            sample = missing("Report error")
         elif "samples" in state:
             sample = decode_sample(state["samples"][i])
         elif state.get("diagnostics"):
@@ -200,7 +200,7 @@ class BatteryWindow(QDialog):
         root.addLayout(head)
         head.addWidget(label("Battery diagnostics","title"))
         head.addStretch()
-        self.updated = label("Waiting for USB","small")
+        self.updated = label("Waiting for Hatsu","small")
         head.addWidget(self.updated)
         cards = QHBoxLayout()
         root.addLayout(cards)
@@ -268,9 +268,9 @@ class BatteryWindow(QDialog):
             for cell,value in zip(cells,values):
                 cell.setText(value)
             cells[4].setStyleSheet("color:#9df8e6" if status=="Read OK" else "color:#f5c26b")
-        self.updated.setText("USB check   "+datetime.now().strftime("%H:%M:%S") if state else "USB unavailable")
+        self.updated.setText("Last check   "+datetime.now().strftime("%H:%M:%S") if state else "Keyboard unavailable")
         if not state:
-            msg = "Connect Hatsu Left over USB. History gaps are left blank."
+            msg = "Connect Hatsu Left. History gaps are left blank."
         elif not state.get("diagnostics"):
             msg = ("Current firmware sends cached percentages only. A right-side zero can also mean a dropped link. "
                    "Voltage, raw registers and charger phase require the diagnostics firmware.")

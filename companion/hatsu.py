@@ -1,6 +1,8 @@
 """Hatsu desktop companion for Windows, Linux and macOS."""
 import json
 import sys
+import time
+from math import ceil
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PySide6.QtCore import Qt, QTimer, QUrl
@@ -101,7 +103,7 @@ def combo(parent, title, items):
 
 def scan(profile=None, diagnostics=False, expected=None):
     present, port, vendor = device.controller()
-    if profile is not None and (not vendor or (present, vendor) != expected):
+    if (profile is not None or expected is not None) and (not vendor or (present, vendor) != expected):
         raise ValueError("Controller changed. Refresh and review settings before applying.")
     return present, port, vendor, device.exchange(vendor,profile,diagnostics) if vendor else None
 
@@ -128,6 +130,7 @@ class Window(QWidget):
         self.setStyleSheet(theme)
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.pending = self.port = self.snapshot = self.live = None
+        self.verified = None
         self.dirty = False
         self.loading = False
         self.tints = [0]*4
@@ -155,7 +158,7 @@ class Window(QWidget):
         status_row.setSpacing(6)
         self.beacon = StatusBeacon()
         status_row.addWidget(self.beacon)
-        self.usb = text("Scanning USB…" if poll else "Offline preview", "small")
+        self.usb = text("Checking connection…" if poll else "Offline preview", "small")
         self.usb.setMinimumWidth(160)
         self.usb.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         status_row.addWidget(self.usb)
@@ -252,7 +255,7 @@ class Window(QWidget):
         dev.addWidget(text("Tap a key on each sleeping half to wake it. USB prevents sleep on the connected half.","small",True))
         divider(dev)
         dev.addWidget(text("Studio layout","title"))
-        dev.addWidget(text("Close Studio in your browser. Press Dot + Z for USB, then Dot + U to unlock.","small",True))
+        dev.addWidget(text("Dot + X for Bluetooth, Dot + Z for USB. Close Studio and tap Dot + U to unlock.","small",True))
         self.read = button("Read layout",self.read_layout)
         self.export = button("Export layout JSON",self.export_layout)
         self.export.setEnabled(False)
@@ -291,7 +294,7 @@ class Window(QWidget):
         self.message = text("Ready", "small")
         self.message.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         footer.addWidget(self.message, 1)
-        footer.addWidget(text("AM HATSU  /  52 KEYS  ·  0.5.4", "tag"))
+        footer.addWidget(text("AM HATSU  /  52 KEYS  ·  0.6.1", "tag"))
         root.addWidget(ftr)
         for control in (self.mode,self.bright,self.speed,self.palette,self.tint,self.sleep):
             control.currentIndexChanged.connect(self.edit)
@@ -323,9 +326,12 @@ class Window(QWidget):
     def edit(self):
         if self.loading:
             return
+        self.verified = None
         self.tints[self.slot.currentIndex()] = self.tint.currentIndex()
         self.dirty = True
         self.preview()
+        if not self.saving():
+            self.save_status("Preview changed. Apply to update the keyboard.")
 
     def change_slot(self,index):
         self.tint.blockSignals(True)
@@ -434,7 +440,10 @@ class Window(QWidget):
             if not isinstance(data,dict) or data.get("format")!="hatsu.profile.1" or not isinstance(data.get("profile"),list):
                 raise ValueError("Choose a Hatsu lighting profile.")
             self.show_profile(data["profile"])
+            self.verified = None
             self.dirty = True
+            if not self.saving():
+                self.save_status("Profile loaded. Apply to update the keyboard.")
             self.message.setText("Profile loaded in preview.")
         except (ValueError,OSError,TypeError,RecursionError) as e:
             self.error(e)
@@ -527,26 +536,47 @@ class Window(QWidget):
 
     def read_layout(self):
         if not self.port:
-            self.message.setText("Connect Hatsu Left or Receiver by USB and refresh.")
+            self.message.setText("Connect Hatsu Left and refresh.")
         elif self.pending:
-            self.message.setText("Finishing the USB check. Try again in a moment.")
+            self.message.setText("Checking the keyboard. Try again in a moment.")
         else:
             self.message.setText("Reading Studio layout…")
             self.activity.set_active(True)
             self.pending = "read",self.pool.submit(device.studio,self.port,self.controller[0])
 
+    def saving(self):
+        return self.pending and self.pending[0] in ("write", "countdown", "verify")
+
+    def save_status(self, label, color="#9df8e6"):
+        self.guidance.setStyleSheet(f"color:{color}")
+        self.guidance.setText(label)
+
     def write_settings(self):
         if self.pending:
-            self.message.setText("USB busy. Try again in a moment.")
+            self.message.setText("Keyboard busy. Try again in a moment.")
             return
         if not self.live:
             return
         self.sent = self.board.profile
+        self.verified = None
+        self.save_status("Sending lighting and sleep settings…")
+        self.apply.setText("Sending…")
+        self.message.setText("Keep the keyboard connected.")
         self.activity.set_active(True)
         self.pending = "write",self.pool.submit(scan,self.sent,False,self.controller)
         self.apply.setEnabled(False)
 
     def tick(self):
+        if self.pending and self.pending[0] == "countdown":
+            remaining = ceil(self.pending[1] - time.monotonic())
+            if remaining > 0:
+                self.apply.setText(f"Saving · {remaining} s")
+                self.save_status(f"Settings applied. Checking in {remaining} s…")
+            else:
+                self.apply.setText("Verifying…")
+                self.save_status("Reading settings back from the keyboard…")
+                self.pending = "verify", self.pool.submit(scan, None, False, self.controller)
+            return
         if not self.pending or not self.pending[1].done():
             return
         kind, job = self.pending
@@ -571,6 +601,20 @@ class Window(QWidget):
                 self.message.setText("Read all 52 positions per layer. The Studio port is free.")
                 return
             connected,port,vendor,state = value
+            if kind in ("write", "verify"):
+                if not state or state["profile"] != self.sent or self.controller != (connected, vendor):
+                    raise ValueError("Settings did not match. Refresh and review before applying again.")
+                if kind == "write":
+                    self.pending = "countdown", time.monotonic() + 3
+                    self.activity.set_active(True)
+                    self.tick()
+                    return
+                self.apply.setText("Apply to Hatsu")
+                self.dirty = self.board.profile != self.sent
+                self.verified = (self.controller, self.sent)
+                self.message.setText("Keyboard settings verified." + (" New preview edits are still unsaved." if self.dirty else ""))
+            bluetooth = bool(port and port.startswith(device.wireless.PREFIX))
+            transport = "Bluetooth" if bluetooth else "USB"
             receiver = connected == device.RECEIVER
             first = self.live is None or self.controller != (connected, vendor)
             self.controller = connected, vendor
@@ -581,18 +625,17 @@ class Window(QWidget):
             if receiver:
                 self.battery.hide()
             self.port,self.live = port,state
+            if self.auto.isActive():
+                self.auto.setInterval(10000 if bluetooth and not self.battery.isVisible() else 3500)
             if self.battery.isVisible() and kind == "scan":
                 self.battery.display(state)
             self.beacon.set_state("connected" if connected else "offline")
-            self.usb.setText(f"{connected}   /   USB" if connected else "Offline preview")
+            self.usb.setText(f"{connected}   /   {transport}" if connected else "Offline preview")
             self.usb.setStyleSheet("color:#9df8e6" if connected else "color:#8f9e9f")
             self.read.setEnabled(bool(port))
             self.apply.setEnabled(bool(state and state["unlocked"] and state["split"]))
-            self.connection.setText((connected + "     /     " + (port or "USB") + ("     /     1.1 dev" if state else "     /     Studio only")) if connected else "Connect Hatsu Left or Receiver with a USB data cable.")
+            self.connection.setText((connected + "     /     " + (transport if bluetooth else (port or "USB")) + ("     /     Live" if state else "     /     Studio only")) if connected else "Connect Hatsu Left via USB or paired Bluetooth on Windows.")
             if state:
-                if kind == "write":
-                    self.dirty = self.board.profile != self.sent
-                    self.message.setText(f"{connected} confirmed settings. Allow three seconds to save.")
                 if not self.dirty and self.board.profile != state["profile"]:
                     self.show_profile(state["profile"])
                 if first:
@@ -610,16 +653,34 @@ class Window(QWidget):
                 self.note.setText("Last reported levels in pairing order." if receiver else
                                   "Right 0% is unconfirmed. Check Battery details." if zero else
                                   f"Output   {HOSTS[state['host']]}      /      Last reported levels.")
+                self.guidance.setStyleSheet("")
                 self.guidance.setText("Wake both halves." if not state["split"] else
                                       "Apply saves lighting and sleep settings." if state["unlocked"] else
                                       "Press Dot + U to unlock changes.")
+                if self.verified != (self.controller, state["profile"]):
+                    self.verified = None
+                elif state["split"] and not self.dirty:
+                    word, interval = state["profile"]
+                    suffix = "" if state["unlocked"] else "\nPress Dot + U to unlock changes."
+                    self.save_status(f"✓ Verified on keyboard  ·  {device.MODES[word >> 16 & 15]}  ·  {device.SLEEP[interval]} min{suffix}")
+                elif self.dirty and state["split"] and state["unlocked"]:
+                    self.save_status("Preview changed. Apply to update the keyboard.")
             else:
+                self.verified = None
+                self.guidance.setStyleSheet("")
                 values = ["—","—","—","Read OK" if self.snapshot else "—"]
                 self.note.setText("Use Dot + P for battery colors. Live percentages require companion firmware.")
                 self.guidance.setText("Preview only. Live settings require companion firmware." if connected else "Offline preview. Profiles can be saved locally.")
             for widget,label in zip(self.readouts,values):
                 widget.setText(label)
         except Exception as e:
+            self.verified = None
+            if kind in ("write", "verify"):
+                self.apply.setText("Apply to Hatsu")
+                self.dirty = True
+                self.save_status("Save unconfirmed. Refresh to check the keyboard.", "#f5c26b")
+            elif kind == "scan":
+                self.save_status("Connection unavailable. Refresh to check settings.", "#f5c26b")
             if kind != "read":
                 self.port = None
                 self.read.setEnabled(False)
@@ -628,7 +689,7 @@ class Window(QWidget):
                 self.apply.setEnabled(False)
                 self.live = None
                 self.beacon.set_state("error")
-                self.usb.setText("USB check failed")
+                self.usb.setText("Check connection")
                 self.usb.setStyleSheet("color:#f5c26b")
                 for label in self.readouts:
                     label.setText("—")
@@ -707,6 +768,8 @@ if __name__ == "__main__":
     app.setStyle("Fusion")
     app.setWindowIcon(icon())
     if "--self-test" in sys.argv:
+        if sys.platform == "win32":
+            device.wireless.runtime_check()
         from PySide6.QtCore import QStandardPaths
         QStandardPaths.setTestModeEnabled(True)
         verify_pair(BASE)

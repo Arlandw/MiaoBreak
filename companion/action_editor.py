@@ -42,7 +42,7 @@ class ActionsDialog(QDialog):
     def __init__(self,parent):
         super().__init__(parent)
         self.pool = parent.pool
-        self.previous = self.job = None
+        self.endpoint = self.previous = self.job = None
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.finish)
         self.setObjectName("window")
@@ -241,7 +241,7 @@ class ActionsDialog(QDialog):
         self.saving = bool(args)
         self.setEnabled(False)
         self.status.setText("Verifying onboard settings…")
-        self.job = self.pool.submit(actions.exchange,*args)
+        self.job = self.pool.submit(actions.exchange,*args,expected=self.endpoint if args else None,with_path=True)
         self.timer.start(50)
 
     def finish(self):
@@ -251,7 +251,7 @@ class ActionsDialog(QDialog):
         job,self.job = self.job,None
         self.setEnabled(True)
         try:
-            p,pending = job.result()
+            p,pending,self.endpoint = job.result()
             self.fill(p)
             self.previous = actions.encode(p)
             self.apply.setEnabled(True)

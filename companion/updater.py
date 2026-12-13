@@ -21,6 +21,7 @@ from verify import application, check
 RECOVERY = FW / "candidates" / "recovery-radio"
 ACTIONS = FW / "releases" / "v1.1"
 ACTIONS_LABEL = "Direct Enhanced  /  v1.1"
+WIRELESS_LABEL = "Wireless  /  v1.2"
 BASE = FW / "releases" / "v1.0"
 BUILDS = {
     ACTIONS_LABEL: (ACTIONS, "actions-left.uf2", "actions-right.uf2",
@@ -34,6 +35,10 @@ BUILDS = {
         "3d67bf129fb9fa44459e03fb7613a205cd351337d8238496550e6aba4b3bc5dd")
 }
 EXPORT_SIZE = 3728 * 512
+if sys.platform == "win32":
+    BUILDS[WIRELESS_LABEL] = (FW / "releases" / "v1.2", "wireless-left.uf2", "wireless-right.uf2",
+        "41c02e1ffafd1286a2cef7f0a20be4832a6a190a3788bc8d7ed73705470af0c0",
+        "906bdd699f833675f4885fc9b39eedc7043f1a5075b9f260cc60b071f1dc8f65")
 
 
 def digest(raw):
@@ -73,7 +78,7 @@ def local_pair(folder):
         pair[side] = raw
     left = exact(pair["left"], "left").removesuffix("-left")
     right = exact(pair["right"], "right").removesuffix("-right")
-    check(left == right or (left in ("prior-actions","prior-live-actions") and right=="prior-recovery-radio"),
+    check(left == right or (left in ("prior-actions","prior-live-actions","prior-wireless") and right=="prior-recovery-radio"),
           "Choose two matching builds from one Direct release.")
     return pair
 

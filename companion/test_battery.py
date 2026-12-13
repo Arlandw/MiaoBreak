@@ -62,4 +62,4 @@ class BatteryTests(TestCase):
             with dest.open(encoding="utf-8-sig") as f:
                 records = list(csv.DictReader(f))
             self.assertEqual(records[0]["right_charge_pct"],"")
-            self.assertEqual(records[-1]["left_status"],"USB unavailable")
+            self.assertEqual(records[-1]["left_status"],"Keyboard unavailable")

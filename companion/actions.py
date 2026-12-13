@@ -153,11 +153,13 @@ def transfer(dev, previous=None, draft=None):
     return decode(current),pending
 
 
-def exchange(previous=None,draft=None):
+def exchange(previous=None,draft=None,*,expected=None,with_path=False):
     name,_,path = device.controller()
     if name != device.DIRECT or not path:
-        raise ValueError("Connect Hatsu Left directly over USB.")
-    dev = device.hid.device()
+        raise ValueError("Connect Hatsu Left over USB or select this paired PC with Dot + X.")
+    if expected is not None and path != expected:
+        raise ValueError("Controller or connection changed. Read actions again.")
+    dev = device.feature_device(path)
     try:
         dev.open_path(path)
         raw = bytes(dev.get_feature_report(1,16))
@@ -168,6 +170,7 @@ def exchange(previous=None,draft=None):
             raise ValueError("Press Dot + U to unlock, then try again.")
         if draft is not None and not state["split"]:
             raise ValueError("Wake both halves before saving.")
-        return transfer(dev,previous,draft)
+        result = transfer(dev,previous,draft)
+        return (*result,path) if with_path else result
     finally:
         dev.close()
