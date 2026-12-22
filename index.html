@@ -61,26 +61,28 @@
       <a class="primary" href="docs/install-guide.html">Installation guide <span aria-hidden="true">→</span></a>
     </div>
     <div>
-      <small>Firmware download</small>
-      <p>These files are for the 52-key Hatsu. If you’re starting with a factory keyboard, use the guide to install the Angry Miao UF2 bootloader before copying either file.</p>
+      <small>USB firmware updates</small>
+      <p>This ZIP is for a 52-key Hatsu already running ZMK. For a factory keyboard, <a class="studio" href="docs/install-guide.html#part1">get the full first-install ZIP</a>. It includes the bootloader tools and both firmware files.</p>
       <a class="primary" download href="site/hatsu-v1.2.zip">Download firmware v1.2 <span>↓</span></a>
       <p class="meta">ZIP · Both halves, checker and recovery guide</p>
       <details><summary>Already running MiaoBreak?</summary>
-        <p><strong>From v1.1</strong>, update only the left half over USB. In Companion for Windows, choose <strong>Recovery &rarr; Update firmware &rarr; Wireless / v1.2</strong>.</p>
-        <p><strong>From v1.0</strong>, update the right half to v1.1 first. Check that J types, then follow the v1.1 instructions above.</p>
+        <p><strong>From v1.1 or v1.1 RC1</strong>, update only the left half over USB. In Companion for Windows, choose <strong>Recovery &rarr; Update firmware &rarr; Wireless / v1.2</strong>.</p>
+        <p><strong>From v1.0 Enhanced</strong>, update the right half to v1.1 first. Check that J types, then follow the v1.1 instructions above.</p>
+        <p>Already on v1.2? No update needed. If you’re unsure of the version or side, stop before writing. <a class="studio" href="docs/install-guide.html#part7">Follow the USB update guide</a>.</p>
         <a class="line" download href="site/hatsu-v1.1.zip">Previous release · v1.1 ↓</a>
       </details>
       <details><summary>Remap keys in ZMK Studio</summary>
-        <p>Connect the left half with a USB data cable. Open <a class="studio" href="https://zmk.studio/">ZMK Studio</a>, connect to the keyboard and press Dot + U to unlock editing. Choose a layer, select a key and save your changes to the keyboard.</p>
+        <p>Connect the left half with a USB data cable. Open <a class="studio" href="https://zmk.studio/">ZMK Studio</a>, press Dot + Z to select USB, connect to the keyboard and press Dot + U to unlock editing. Choose a layer, select a key and save your changes to the keyboard.</p>
       </details>
       <details><summary>Check the firmware files and back up your Hatsu</summary>
-        <p>Extract the ZIP and run <code>python -B check.py</code> inside it. This checks both files without writing to the keyboard.</p>
-        <p>Both halves use the drive name <code>AM_HATSU</code>. Open one drive at a time. Save <code>CURRENT.UF2</code> and <code>INFO_UF2.TXT</code> in separate folders for left and right. Keep these files private. They can contain Bluetooth pairing data.</p>
-        <p>Check the backup with <code>python -B check.py "path/to/CURRENT.UF2"</code>. If the checker can’t identify the half, stop. If the firmware already matches, skip that half.</p>
+        <p>Extract the v1.2 update ZIP. Open the folder containing <code>check.py</code> and both <code>.uf2</code> files. The checker needs <a class="studio" href="https://www.python.org/downloads/">Python 3</a>.</p>
+        <p>On Windows, type <code>powershell</code> into the File Explorer address bar and press Enter. Run <code>python -B check.py</code> or <code>py -B check.py</code>. On macOS or Linux, open a terminal in that folder and run <code>python3 -B check.py</code>. Continue only if you see <strong>Both firmware files verified.</strong></p>
+        <p>Both halves use the drive name <code>AM_HATSU</code>. Close the Companion updater before copying manually. Use the shortcuts below to open one drive at a time. Save <code>CURRENT.UF2</code> and <code>INFO_UF2.TXT</code> in separate folders for left and right. Keep these files private. They can contain Bluetooth pairing data.</p>
+        <p>For each backup, repeat the check command followed by a space and the full path to the private <code>CURRENT.UF2</code> copy in quotes. You can drag the file into the terminal to insert its path. Stop on errors or if the reported side differs from the physical half. If the firmware already matches, use Companion’s <strong>Restart</strong> option. Never copy a backup to the keyboard.</p>
       </details>
       <details><summary>Manual update and local recovery</summary>
-        <p><strong>Right half (skip on v1.1).</strong> Connect both halves with USB data cables. With the halves linked, hold left Dot and tap I. Back up the drive and confirm it belongs to the right half before copying <code>wireless-right.uf2</code>. After it restarts, check that J types.</p>
-        <p><strong>Left half.</strong> With the left USB cable connected, hold left Dot and tap E. Make a separate backup and confirm the side before copying <code>wireless-left.uf2</code>. After it restarts, test A and J, the lighting, Dot + P and Bluetooth.</p>
+        <p><strong>Right half (v1.0 Enhanced only).</strong> Connect both halves with USB data cables. With the halves linked, hold left Dot and tap I. Back up the drive and confirm it belongs to the right half before copying <code>wireless-right.uf2</code>. The v1.2 ZIP includes the unchanged v1.1 right image. After the drive disappears, check that J types.</p>
+        <p><strong>Left half (from v1.1 or after updating Right).</strong> With the left USB cable connected, hold left Dot and tap E. Make a separate backup and confirm the side before copying <code>wireless-left.uf2</code>. After it restarts, test A and J, the lighting, Dot + P and Bluetooth.</p>
         <p>On v1.1 and later, each half can enter recovery independently over USB. Hold left Dot + Esc or right Dot + backslash for three seconds. Companion can restore a previous application backup for that same half.</p>
         <p>Keep the factory erase scripts in <code>flashing/</code> away from a working ZMK installation.</p>
       </details>
@@ -97,6 +99,7 @@
       <h2 id="companion-title">Hatsu Companion</h2>
       <p>Companion is the desktop app for MiaoBreak. Use it to configure lighting, check both batteries and change what each key does. On Windows, you can do all three over Bluetooth.</p>
       <a class="primary" href="https://github.com/Arlandw/MiaoBreak/releases/download/v1.2/Hatsu-Companion-0.6.1-Windows-x86_64.zip">Companion for Windows <span>↓</span></a>
+      <p>Extract the whole Windows ZIP and open <code>Hatsu.exe</code>. Keep its <code>_internal</code> folder beside it.</p>
       <p class="meta"><a class="studio" href="https://github.com/Arlandw/MiaoBreak/releases/download/v1.2/Hatsu-Companion-0.6.1-Linux-x86_64.tar.gz">Linux x86-64 · USB only · experimental ↓</a></p>
     </div>
     <figure class="app-shots" style="min-width:0" aria-label="Hatsu Companion screenshots">
