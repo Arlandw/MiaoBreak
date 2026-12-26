@@ -13,21 +13,25 @@ from action_editor import ActionsDialog
 from firmware_dialog import label, button
 from motion import SegmentedBar, ActionButton
 import device
+import unlock
 import keymap
 from layout import legends, label as legend
+
+
+TYPING_HELP = {
+    "Sticky Key": "Tap once, then press the next key within one second. You can stack modifiers.",
+    "Key Toggle": "Tap once to hold the modifier. Tap again to release it before changing layouts.",
+    "Key Repeat": "Repeat the last keyboard key with its modifiers. Media keys are ignored.",
+    "Caps Word": "Capitalize the next word. Space ends Caps Word.",
+    "Grave/Escape": "Tap for Escape. Hold Shift or GUI and tap for a grave accent.",
+    "Sticky Layer": "Tap to use this layer for the next key within one second.",
+}
 
 
 def row(layout):
     line = QHBoxLayout()
     layout.addLayout(line)
     return line
-
-
-def current():
-    name, port, _ = device.controller()
-    if not port:
-        raise ValueError("Connect Hatsu Left and close ZMK Studio.")
-    return device.studio(port, name)
 
 
 def backup_folder():
@@ -74,8 +78,10 @@ class Editor(QDialog):
         left = QVBoxLayout(view)
         left.setContentsMargins(18,18,18,18)
         nav = row(left)
-        nav.addWidget(label("LAYER","tag"))
+        self.home_row = button("Home row mods…", self.preview_home_row)
+        nav.addWidget(self.home_row)
         nav.addStretch()
+        nav.addWidget(label("LAYER","tag"))
         self.layers = SegmentedBar(["Base","Fn","Dot"], self.switch)
         self.layers.setFixedWidth(265)
         nav.addWidget(self.layers)
@@ -115,7 +121,8 @@ class Editor(QDialog):
         self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.hold = QComboBox()
         self.hold.setAccessibleName("Modifier or hold behavior")
-        for control in (self.category,self.search,self.list,self.hold):
+        self.hint = label("")
+        for control in (self.category,self.search,self.list,self.hold,self.hint):
             side.addWidget(control, int(control is self.list))
         self.assign = button("Assign to key", self.assign_key)
         side.addWidget(self.assign)
@@ -132,7 +139,7 @@ class Editor(QDialog):
         foot.addWidget(self.apply)
         self.layers.group.button(layer).setChecked(True)
         self.reset(parent.snapshot or keymap.reference())
-        self.status.setText("Select Bluetooth with Dot + X or USB with Dot + Z. Tap Dot + U, then read." if not parent.snapshot
+        self.status.setText("Choose Read keyboard to load your layout. Companion will show you how to unlock it." if not parent.snapshot
                             else "Edits stay on this computer until you apply them.")
 
     def actions(self):
@@ -152,6 +159,8 @@ class Editor(QDialog):
         self.draft = deepcopy(snapshot)
         self.history.clear()
         self.future.clear()
+        self.home_row.setEnabled({"Mod-Tap", "Key Press"} <= keymap.ids(snapshot).keys()
+                                 and snapshot["layers"][0]["id"] == 0)
         self.catalog = list(keymap.choices(snapshot))
         self.category.blockSignals(True)
         self.category.clear()
@@ -163,9 +172,10 @@ class Editor(QDialog):
 
     def filter(self):
         query = self.search.text().casefold().strip()
+        names = self.original["behaviors"]
         self.results = [(g,t,b) for g,t,b in self.catalog
                         if (not self.category.currentIndex() or self.category.currentText()==g)
-                        and query in (t+" "+g).casefold()]
+                        and query in f"{t} {g} {names[b[0]]}".casefold()]
         self.results.sort(key=lambda item:item[1].casefold()!=query)
         self.list.clear()
         for group,title,_ in self.results:
@@ -177,6 +187,9 @@ class Editor(QDialog):
         index = self.list.currentRow()
         self.assign.setEnabled(index >= 0)
         self.hold.clear()
+        behavior = self.original["behaviors"][self.results[index][2][0]] if index >= 0 else ""
+        self.hint.setText(TYPING_HELP.get(behavior, ""))
+        self.hint.setVisible(bool(self.hint.text()))
         keyboard = index >= 0 and self.results[index][0]=="Keyboard"
         self.hold.setVisible(keyboard)
         if not keyboard:
@@ -268,6 +281,30 @@ class Editor(QDialog):
         except ValueError as error:
             self.status.setText(str(error))
 
+    def preview_home_row(self):
+        try:
+            draft = keymap.home_row_mods(self.draft)
+            keymap.validate(self.original, draft)
+        except ValueError as error:
+            self.status.setText(str(error))
+            return
+        edits = keymap.changes(self.draft, draft)
+        remove = self.draft["behaviors"][edits[0][3][0]] == "Key Press"
+        title = "Remove home row mods" if remove else "Add home row mods"
+        rows = [f"{self.describe(old)}  →  {self.describe(new)}" for _,_,old,new in edits]
+        note = ("Only the holds will be removed." if remove else
+                "Tap to type. Overlapping keystrokes can trigger a modifier early.")
+        answer = QMessageBox.question(
+            self, "Home row mods", f"{title} on Base in this draft?\n\n" + "\n".join(rows)
+            + f"\n\n{note}\nUse Undo to revert this group before applying.",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Cancel)
+        if answer == QMessageBox.StandardButton.Yes:
+            self.layers.group.button(0).setChecked(True)
+            self.index = 0
+            self.pos = edits[0][1]
+            self.replace(draft)
+
     def export(self):
         name,_ = QFileDialog.getSaveFileName(self,"Save keymap profile","Hatsu-layout.json","JSON (*.json)")
         if name:
@@ -319,10 +356,12 @@ class Editor(QDialog):
 
     def read(self):
         if not self.original.get("identity") or self.discard():
-            self.run(current)
+            self.run(device.read_layout)
 
     def run(self, fn, *args):
-        self.status.setText("Checking, saving and verifying…" if args else "Reading the keyboard…")
+        self.saving = fn is save
+        self.retrying = not self.saving and bool(args)
+        self.status.setText("Checking, saving and verifying…" if self.saving else "Reading the keyboard…")
         self.setEnabled(False)
         self.job = self.pool.submit(fn,*args)
         self.timer.start(60)
@@ -335,8 +374,6 @@ class Editor(QDialog):
         self.setEnabled(True)
         try:
             result = job.result()
-            if not result:
-                raise ValueError("Locked. Press Dot + U and read again.")
             if len(result["layers"]) < 3:
                 raise ValueError("Expected at least three Hatsu layers.")
             saved = result is self.draft
@@ -348,6 +385,15 @@ class Editor(QDialog):
             if carry:
                 self.replace(staged)
             self.status.setText("Saved and verified. Try the changed keys." if saved else "Read complete. Changes stay local until you apply.")
+        except device.UnlockRequired as error:
+            if self.retrying:
+                self.status.setText("Still locked. Check your output and read again.")
+            elif not unlock.guide(self, error.endpoint):
+                self.status.setText("Unlock canceled. Your draft is unchanged.")
+            elif self.saving:
+                self.status.setText("Unlocked. Review and apply your draft again.")
+            else:
+                self.run(device.read_layout, error.endpoint)
         except Exception as error:
             self.status.setText(str(error))
 

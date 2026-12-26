@@ -46,7 +46,7 @@ if (gallery && photos.length && controls) {
   controls.hidden = false;
 }
 
-// Without JavaScript the four links open the original PNGs directly.
+// Without JavaScript the links open the original PNGs directly.
 const shots = document.querySelector(".app-shots");
 if (shots) {
   const full = shots.querySelector(".shot-image");

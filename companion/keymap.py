@@ -31,11 +31,14 @@ NAMES = dict(kp="Key Press", fn="Hatsu Fn", fnsw="Hatsu Fn Switch", mo="Momentar
              out="Output Selection", caps_word="Caps Word")
 LAYERS = ("Base", "Function", "Hatsu controls")
 MODS = ("Ctrl", "Shift", "Alt", "GUI", "Right Ctrl", "Right Shift", "Right Alt", "Right GUI")
+# Physical Base positions and offsets from HID Left Control, outer fingers first on the left.
+HOME_ROW = {13:3, 14:2, 15:1, 16:0, 19:4, 20:5, 21:6, 22:7}
 
 
 def reference():
     names = dict(enumerate([*NAMES.values(), "Mod-Tap", "Layer-Tap", "Toggle Layer",
-                            "Sticky Key", "Mouse Key Press"], 1))
+                            "Sticky Key", "Mouse Key Press", "Sticky Layer", "Key Repeat",
+                            "Key Toggle", "Grave/Escape"], 1))
     template = dict(behaviors=names, layers=[dict(id=i, name=n) for i,n in enumerate(LAYERS)])
     return defaults(template)
 
@@ -67,6 +70,25 @@ def changes(before, after):
             for i,(old,new) in enumerate(zip(a["bindings"],b["bindings"])) if old != new]
 
 
+def home_row_mods(snapshot):
+    """Preview adding mirrored holds, or removing the complete preset. Keep the user's taps."""
+    table = ids(snapshot)
+    if "Mod-Tap" not in table or "Key Press" not in table or snapshot["layers"][0]["id"] != 0:
+        raise ValueError("Home row mods require Base, Key Press and Mod-Tap.")
+    kp, mt = table["Key Press"], table["Mod-Tap"]
+    result = deepcopy(snapshot)
+    keys = result["layers"][0]["bindings"]
+    remove = all(keys[pos][:2] == [mt, 0x700e0 + mod] for pos,mod in HOME_ROW.items())
+    for pos, mod in HOME_ROW.items():
+        k, a, b = keys[pos]
+        tap = b if remove else a
+        if (not remove and (k != kp or b)) or tap >> 16 != 7 or (tap & 65535) not in USAGE or tap >= 0x700e0:
+            raise ValueError(f"Base position {pos+1} has a custom action. Choose plain keys for the home row first.")
+        keys[pos] = [kp, tap, 0] if remove else [mt, 0x700e0 + mod, tap]
+    validate(snapshot, result)
+    return result
+
+
 def choices(snapshot):
     table = ids(snapshot)
     def items():
@@ -79,6 +101,12 @@ def choices(snapshot):
                        81:"Down arrow", 82:"Up arrow", 57:"Caps Lock", 41:"Escape"}
             title = MODS[code-224] if 224 <= code < 232 else verbose.get(code, name)
             yield "Keyboard", title, "Key Press", 0x70000 | code, 0
+        yield "Typing", "Repeat Key", "Key Repeat", 0, 0
+        for name in ("Caps Word", "Grave/Escape"):
+            yield "Typing", name, name, 0, 0
+        for title, behavior in (("One-shot", "Sticky Key"), ("Toggle", "Key Toggle")):
+            for i, mod in enumerate(MODS):
+                yield "Typing", f"{title} {mod}", behavior, 0x700e0 + i, 0
         for code, name in MEDIA.items():
             title = {182:"Previous track",181:"Next track",205:"Play / pause",233:"Volume up",
                      234:"Volume down"}.get(code,name)
@@ -95,8 +123,8 @@ def choices(snapshot):
         for layer in snapshot["layers"]:
             for behavior in ("Momentary Layer", "Toggle Layer", "Sticky Layer"):
                 yield "Layers", behavior.split()[0] + "  /  " + layer["name"], behavior, layer["id"], 0
-        for behavior in ("Transparent","None","Hatsu Fn","Hatsu Fn Switch","Caps Word",
-                         "Studio Unlock","Key Repeat","Bootloader","Reset"):
+        for behavior in ("Transparent","None","Hatsu Fn","Hatsu Fn Switch",
+                         "Studio Unlock","Bootloader","Reset"):
             yield "Hatsu", behavior, behavior, 0, 0
     for group, title, name, a, b in items():
         if name in table:

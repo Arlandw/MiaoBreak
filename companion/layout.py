@@ -13,7 +13,9 @@ MEDIA = {182:"Prev",181:"Next",205:"Play",226:"Mute",233:"Vol+",234:"Vol−"}
 FX = ("Power", "On", "Off", "Fn", "Wave", "Off", "Test", "Palette", "Speed", "Tint",
       "Ripple", "Rain", "Breath", "React", "Dim", "Bright", "Reset")
 SHORT = {"Caps Word":"Word","Hatsu Fn":"Fn","Hatsu Fn Switch":"Fn⇅","None":"–",
-         "Studio Unlock":"Studio","Reset":"Restart","Transparent":"▽"}
+         "Studio Unlock":"Studio","Reset":"Restart","Transparent":"▽",
+         "Key Repeat":"Repeat","Grave/Escape":"Esc/`"}
+MOD_SHORT = ("C","S","A","G","RC","RS","RA","RG")
 
 
 def label(names, binding):
@@ -23,8 +25,10 @@ def label(names, binding):
         return "M"+name[-1]
     if name.startswith("Hatsu Dance "):
         return "TD"+name[-1]
+    if name in ("Sticky Key", "Key Toggle") and 0x700e0 <= arg <= 0x700e7:
+        return ("1×" if name == "Sticky Key" else "⇅") + MOD_SHORT[arg-0x700e0]
     if name in ("Mod-Tap", "Layer-Tap"):
-        hold = ("C","S","A","G")[arg % 4] if name == "Mod-Tap" else f"L{arg}"
+        hold = MOD_SHORT[arg % 8] if name == "Mod-Tap" else f"L{arg}"
         return f"{hold}/{USAGE.get(extra & 65535, '?')}"
     if name == "Mouse Key Press":
         return f"M{arg.bit_length()}"

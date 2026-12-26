@@ -3,7 +3,7 @@ import json
 import sys
 import time
 from math import ceil
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from PySide6.QtCore import Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices, QIcon, QPixmap, QColor, QPainter, QPolygon, QPen, QPainterPath
@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QComboBox, QButtonGroup, QStackedWidget, QFileDialog, QMessageBox, QSizePolicy,
 )
 import device
+import unlock
 from board import Board, PALETTES, TINTS
 from layout import legends
 from battery import BatteryWindow, readings
@@ -28,6 +29,8 @@ from preflight import identify, export_data
 from firmware_dialog import FirmwareDialog
 import updater
 from editor import Editor
+from app_profiles import ProfilesDialog
+from receiver_panel import ReceiverPanel
 from keymap import profile as layout_profile
 
 HOSTS = ("USB", "Bluetooth 1", "Bluetooth 2", "Bluetooth 3")
@@ -220,12 +223,15 @@ class Window(QWidget):
         self.details = button("Battery details", self.open_battery)
         lower.addWidget(self.details)
         self.battery = BatteryWindow(self, combo_type=Choice)
+        self.receiver_panel = ReceiverPanel(self, combo_type=Choice)
+        self.app_profiles = ProfilesDialog(self, combo_type=Choice)
         right = box(body, margin=20)
         right.setSpacing(10)
         right.parentWidget().setFixedWidth(374)
         self.pages = AnimatedStack()
-        self.nav = tabs(right, ["Lighting", "Device", "Recovery"], self.pages.setCurrentIndex)
+        self.nav = tabs(right, ["Device", "Lighting", "Recovery"], self.pages.setCurrentIndex)
         right.addWidget(self.pages, 1)
+        dev = self.page("Device")
         lights = self.page("Lighting")
         self.mode = combo(lights,"Effect",device.MODES.values())
         self.bright = combo(lights,"Brightness",["100%","75%","50%","25%"])
@@ -248,20 +254,21 @@ class Window(QWidget):
         files.addWidget(button("Load profile",self.load_file))
         files.addWidget(button("Save profile",self.save_file))
         lights.addWidget(button("Show v1.0 key sequence",self.instructions))
-        dev = self.page("Device")
         self.connection = text("Waiting for Hatsu Left or Receiver.","small",True)
         dev.addWidget(self.connection)
         self.sleep = combo(dev,"Deep sleep",[f"{m} minutes" for m in device.SLEEP])
         dev.addWidget(text("Tap a key on each sleeping half to wake it. USB prevents sleep on the connected half.","small",True))
         divider(dev)
         dev.addWidget(text("Studio layout","title"))
-        dev.addWidget(text("Dot + X for Bluetooth, Dot + Z for USB. Close Studio and tap Dot + U to unlock.","small",True))
+        dev.addWidget(text("Close ZMK Studio before reading your layout. Companion will prompt you if the keyboard is locked.","small",True))
         self.read = button("Read layout",self.read_layout)
         self.export = button("Export layout JSON",self.export_layout)
         self.export.setEnabled(False)
         dev.addWidget(self.read)
         dev.addWidget(self.export)
         dev.addWidget(button("Edit keymap",self.open_editor,"action"))
+        self.profile_button = button("App profiles", self.show_profiles)
+        dev.addWidget(self.profile_button)
         dev.addStretch()
         rec = self.page("Recovery")
         rec.addWidget(text("DIRECT    /    FIRMWARE","accent"))
@@ -294,7 +301,8 @@ class Window(QWidget):
         self.message = text("Ready", "small")
         self.message.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         footer.addWidget(self.message, 1)
-        footer.addWidget(text("AM HATSU  /  52 KEYS  ·  0.6.1", "tag"))
+        self.version = text("AM HATSU  /  52 KEYS  ·  0.7.0", "tag")
+        footer.addWidget(self.version)
         root.addWidget(ftr)
         for control in (self.mode,self.bright,self.speed,self.palette,self.tint,self.sleep):
             control.currentIndexChanged.connect(self.edit)
@@ -413,7 +421,9 @@ class Window(QWidget):
             self.message.setText("Finish the current operation before editing the keymap.")
             return
         polling = self.auto.isActive()
-        self.auto.stop()
+        # Receiver scans and editor jobs share one worker and cannot overlap.
+        if self.controller[0] != device.RECEIVER:
+            self.auto.stop()
         dialog = Editor(self, layer=self.board.layer)
         try:
             dialog.exec()
@@ -521,10 +531,16 @@ class Window(QWidget):
                 self.refresh()
 
     def open_battery(self):
-        self.battery.show()
-        self.battery.raise_()
-        self.battery.activateWindow()
+        panel = self.receiver_panel if self.controller[0] == device.RECEIVER else self.battery
+        panel.show()
+        panel.raise_()
+        panel.activateWindow()
         self.refresh()
+
+    def show_profiles(self):
+        self.app_profiles.show()
+        self.app_profiles.raise_()
+        self.app_profiles.activateWindow()
 
     def refresh(self, background=False):
         if not self.pending:
@@ -536,13 +552,38 @@ class Window(QWidget):
 
     def read_layout(self):
         if not self.port:
-            self.message.setText("Connect Hatsu Left and refresh.")
+            self.message.setText("Connect Hatsu Left or the receiver and refresh.")
         elif self.pending:
             self.message.setText("Checking the keyboard. Try again in a moment.")
         else:
             self.message.setText("Reading Studio layout…")
             self.activity.set_active(True)
-            self.pending = "read",self.pool.submit(device.studio,self.port,self.controller[0])
+            self.pending = "read",self.pool.submit(device.read_layout,self.endpoint())
+
+    def endpoint(self):
+        return self.controller[0], self.port, self.controller[1]
+
+    def request_unlock(self, reading=False):
+        polling = self.auto.isActive()
+        self.auto.stop()
+        self.readouts[3].setText("Locked")
+        if self.live:
+            self.live["unlocked"] = False
+            self.apply.setText("Unlock Hatsu")
+            self.apply.setEnabled(self.live["split"])
+            self.guidance.setText("Unlock to apply your changes.")
+        try:
+            if not unlock.guide(self, self.endpoint()):
+                self.message.setText("Unlock canceled. No changes sent.")
+            elif reading:
+                self.activity.set_active(True)
+                self.pending = "retry_read", self.pool.submit(device.read_layout, self.endpoint())
+            else:
+                self.message.setText("Unlocked. Review your changes and click Apply to Hatsu.")
+                self.refresh()
+        finally:
+            if polling:
+                self.auto.start()
 
     def saving(self):
         return self.pending and self.pending[0] in ("write", "countdown", "verify")
@@ -556,6 +597,9 @@ class Window(QWidget):
             self.message.setText("Keyboard busy. Try again in a moment.")
             return
         if not self.live:
+            return
+        if not self.live["unlocked"]:
+            self.request_unlock()
             return
         self.sent = self.board.profile
         self.verified = None
@@ -584,11 +628,7 @@ class Window(QWidget):
         self.activity.set_active(False)
         try:
             value = job.result()
-            if kind == "read":
-                if not value:
-                    self.readouts[3].setText("Locked")
-                    self.message.setText("Hold the outer Dot thumb key and tap U, then read again.")
-                    return
+            if kind in ("read", "retry_read"):
                 labels = legends(value)
                 if len(labels) < 3:
                     raise ValueError("This layout needs three layers.")
@@ -599,6 +639,8 @@ class Window(QWidget):
                 self.export.setEnabled(True)
                 self.readouts[3].setText("Read OK")
                 self.message.setText("Read all 52 positions per layer. The Studio port is free.")
+                if kind == "retry_read":
+                    self.refresh()
                 return
             connected,port,vendor,state = value
             if kind in ("write", "verify"):
@@ -616,9 +658,11 @@ class Window(QWidget):
             bluetooth = bool(port and port.startswith(device.wireless.PREFIX))
             transport = "Bluetooth" if bluetooth else "USB"
             receiver = connected == device.RECEIVER
+            self.version.setText("HATSU RECEIVER  /  0.7.0" if receiver else "AM HATSU  /  52 KEYS  ·  0.7.0")
             first = self.live is None or self.controller != (connected, vendor)
             self.controller = connected, vendor
-            self.details.setEnabled(not receiver)
+            self.details.setText("Battery & radio" if receiver else "Battery details")
+            self.receiver_panel.observe(state if receiver else None, vendor if receiver else None)
             self.update_button.setEnabled(not receiver)
             self.headings[0].setText("SLOT 1 BATTERY" if receiver else "LEFT BATTERY")
             self.headings[1].setText("SLOT 2 BATTERY" if receiver else "RIGHT BATTERY")
@@ -633,8 +677,9 @@ class Window(QWidget):
             self.usb.setText(f"{connected}   /   {transport}" if connected else "Offline preview")
             self.usb.setStyleSheet("color:#9df8e6" if connected else "color:#8f9e9f")
             self.read.setEnabled(bool(port))
-            self.apply.setEnabled(bool(state and state["unlocked"] and state["split"]))
-            self.connection.setText((connected + "     /     " + (transport if bluetooth else (port or "USB")) + ("     /     Live" if state else "     /     Studio only")) if connected else "Connect Hatsu Left via USB or paired Bluetooth on Windows.")
+            self.apply.setText("Unlock Hatsu" if state and not state["unlocked"] else "Apply to Hatsu")
+            self.apply.setEnabled(bool(state and state["split"]))
+            self.connection.setText((connected + "     /     " + (transport if bluetooth else (port or "USB")) + ("     /     Live" if state else "     /     Studio only")) if connected else "Connect the receiver or Hatsu Left by USB, or pair Hatsu Left over Bluetooth on Windows.")
             if state:
                 if not self.dirty and self.board.profile != state["profile"]:
                     self.show_profile(state["profile"])
@@ -648,7 +693,8 @@ class Window(QWidget):
                     levels = ["—" if s[0] is None else f"{s[0]:.1f}%" for s in pair]
                 else:
                     levels = [pct(state["left"]),"0% ?" if zero else pct(state["right"])]
-                values = [*levels,"Linked" if state["split"] else "Offline",
+                partial = receiver and any(state.get("radio", {}).get("links", ()))
+                values = [*levels,"Linked" if state["split"] else "1 of 2" if partial else "Offline",
                           "Unlocked" if state["unlocked"] else "Locked"]
                 self.note.setText("Last reported levels in pairing order." if receiver else
                                   "Right 0% is unconfirmed. Check Battery details." if zero else
@@ -673,6 +719,11 @@ class Window(QWidget):
                 self.guidance.setText("Preview only. Live settings require companion firmware." if connected else "Offline preview. Profiles can be saved locally.")
             for widget,label in zip(self.readouts,values):
                 widget.setText(label)
+        except device.UnlockRequired:
+            if kind == "retry_read":
+                self.message.setText("Still locked. Check your output and read again.")
+            else:
+                self.request_unlock(reading=kind == "read")
         except Exception as e:
             self.verified = None
             if kind in ("write", "verify"):
@@ -681,7 +732,8 @@ class Window(QWidget):
                 self.save_status("Save unconfirmed. Refresh to check the keyboard.", "#f5c26b")
             elif kind == "scan":
                 self.save_status("Connection unavailable. Refresh to check settings.", "#f5c26b")
-            if kind != "read":
+            if kind not in ("read", "retry_read"):
+                self.receiver_panel.observe(None, None)
                 self.port = None
                 self.read.setEnabled(False)
                 if self.battery.isVisible():
@@ -698,7 +750,14 @@ class Window(QWidget):
                 self.error(e)
 
     def closeEvent(self,event):
-        self.pool.shutdown(wait=False,cancel_futures=True)
+        self.auto.stop()
+        self.timer.stop()
+        if self.pending and isinstance(self.pending[1], Future):
+            self.pending[1].cancel()
+        self.receiver_panel.shutdown()
+        self.app_profiles.shutdown()
+        # Let the final receiver profile clear run after any in-flight HID operation.
+        self.pool.shutdown(wait=False)
         super().closeEvent(event)
 
 
@@ -765,6 +824,7 @@ def icon():
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setApplicationName("Hatsu Companion")
+    app.setApplicationVersion("0.7.0")
     app.setStyle("Fusion")
     app.setWindowIcon(icon())
     if "--self-test" in sys.argv:
@@ -782,6 +842,13 @@ if __name__ == "__main__":
         window.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
         window.show()
         app.processEvents()
+        guide = unlock.UnlockDialog(window, (device.RECEIVER, None, None))
+        guide.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+        guide.show()
+        guide.poll.stop()  # Keep the packaged self-test offline.
+        if guide.grab().isNull() or guide.job is not None:
+            raise RuntimeError("Unlock guide did not render offline")
+        guide.reject()
         editor = Editor(window)
         editor.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
         editor.show()
@@ -814,6 +881,13 @@ if __name__ == "__main__":
         dialog.reject()
         if window.battery.grab().isNull():
             raise RuntimeError("Diagnostics did not render")
+        for panel in (window.receiver_panel, window.app_profiles):
+            panel.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+            panel.show()
+            app.processEvents()
+            if panel.grab().isNull():
+                raise RuntimeError("Receiver tools did not render")
+            panel.close()
         window.battery.close()
         for page in range(3):
             window.nav.button(page).click()

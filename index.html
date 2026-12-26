@@ -57,6 +57,7 @@
       <h2>ZMK for the Hatsu</h2>
       <p>MiaoBreak brings ZMK to both halves of the Hatsu. You can switch between three paired Bluetooth devices, set a light bar color for each one and check each half’s battery level.</p>
       <p>The keyboard stores your layers, macros and shortcuts, so they work even when Companion is closed.</p>
+      <p>Prefer a USB receiver? With the <a class="studio" href="#receiver">optional XIAO setup</a>, both halves connect wirelessly to a small board that plugs into your computer.</p>
       <p>The first installation requires opening both halves and using an ST-Link programmer. <strong>This permanently erases the factory firmware.</strong> After that, you can update the Hatsu over USB.</p>
       <a class="primary" href="docs/install-guide.html">Installation guide <span aria-hidden="true">→</span></a>
     </div>
@@ -90,34 +91,48 @@
         <p>Dot + P shows each half’s charge for three seconds. Red means under 25%, amber 25–49%, yellow-green 50–74% and green 75% or more.</p>
         <p>Lighting idles after about 30 seconds. On battery, the default sleep timer is 15 minutes. Tap a key on each half and wait for reconnection. The first tap may wake the keyboard without typing a character.</p>
       </details>
-      <a class="line" href="https://github.com/Arlandw/MiaoBreak/releases/tag/v1.2">Release notes and checksums ↗</a>
+      <a class="line" href="https://github.com/Arlandw/MiaoBreak/releases/tag/v1.2">Direct v1.2 release notes and checksums ↗</a>
+      <div id="receiver">
+        <h3>Optional USB receiver</h3>
+        <p>Use a Seeed Studio XIAO nRF52840 to take your layout from one computer to another. Both halves need receiver firmware. Keep the XIAO plugged in to type.</p>
+        <p>Start with a working Hatsu on Direct v1.2. Switching back to direct Bluetooth also requires updating both halves.</p>
+        <a class="line" href="https://github.com/Arlandw/MiaoBreak/blob/companion-v0.7.0/firmware/releases/receiver-v1.0/README.md">Receiver setup and rollback guide ↗</a>
+        <a class="line" href="https://github.com/Arlandw/MiaoBreak/releases/download/companion-v0.7.0/hatsu-receiver-v1.0.zip">Receiver v1.0 · XIAO, both halves and checker ↓</a>
+      </div>
     </div>
   </section>
   <section class="wrap chapter" id="companion" aria-labelledby="companion-title">
     <div>
-      <small>02 / Companion 0.6.1</small>
+      <small>02 / Companion 0.7.0</small>
       <h2 id="companion-title">Hatsu Companion</h2>
-      <p>Companion is the desktop app for MiaoBreak. Use it to configure lighting, check both batteries and change what each key does. On Windows, you can do all three over Bluetooth.</p>
-      <a class="primary" href="https://github.com/Arlandw/MiaoBreak/releases/download/v1.2/Hatsu-Companion-0.6.1-Windows-x86_64.zip">Companion for Windows <span>↓</span></a>
+      <p>Remap keys, set up home row modifiers and check both batteries. If you already use Direct v1.2, just update the app.</p>
+      <a class="primary" href="https://github.com/Arlandw/MiaoBreak/releases/download/companion-v0.7.0/Hatsu-Companion-0.7.0-Windows-x86_64.zip">Companion for Windows <span>↓</span></a>
       <p>Extract the whole Windows ZIP and open <code>Hatsu.exe</code>. Keep its <code>_internal</code> folder beside it.</p>
-      <p class="meta"><a class="studio" href="https://github.com/Arlandw/MiaoBreak/releases/download/v1.2/Hatsu-Companion-0.6.1-Linux-x86_64.tar.gz">Linux x86-64 · USB only · experimental ↓</a></p>
+      <p class="meta"><a class="studio" href="https://github.com/Arlandw/MiaoBreak/releases/download/companion-v0.7.0/Hatsu-Companion-0.7.0-Linux-x86_64.tar.gz">Linux x86-64 · USB only · experimental ↓</a></p>
+      <p class="meta"><a class="studio" href="https://github.com/Arlandw/MiaoBreak/releases/tag/companion-v0.7.0">Release notes and checksums ↗</a></p>
     </div>
     <figure class="app-shots" style="min-width:0" aria-label="Hatsu Companion screenshots">
       <div class="shot-picker" role="group" aria-label="Choose a screenshot">
-        <a href="site/companion/lighting.png" data-alt="Lighting controls beside the 52-key Hatsu with Wave active and blue light bars">Lighting</a>
+        <a href="site/companion/lighting.png" data-alt="Lighting controls beside the 52-key Hatsu with Wave active and green light bars">Lighting</a>
         <a href="site/companion/keymap.png" data-alt="Keymap editor showing A and J swapped on the Base layer, with both changes marked in amber">Keymap</a>
         <a href="site/companion/macros.png" data-alt="Advanced actions editor with a macro to copy, switch windows and paste with an 80 ms gap">Macros</a>
         <a href="site/companion/battery.png" data-alt="Battery diagnostics comparing charge, voltage and three hours of sample history for both halves">Battery</a>
+        <a href="site/companion/receiver.png" data-alt="Receiver panel comparing measured time and battery drain by radio mode for both slots">Receiver</a>
+        <a href="site/companion/unlock.png" data-alt="Companion highlighting the left Dot and U keys to unlock editing">Unlock</a>
       </div>
       <a class="shot-image" href="site/companion/lighting.png" target="_blank" rel="noopener">
-        <img src="site/companion/lighting.png" width="2400" height="1560" style="max-width:100%;height:auto" loading="lazy" decoding="async" alt="Lighting controls beside the 52-key Hatsu with Wave active and blue light bars">
+        <img src="site/companion/lighting.png" width="2400" height="1560" style="max-width:100%;height:auto" loading="lazy" decoding="async" alt="Lighting controls beside the 52-key Hatsu with Wave active and green light bars">
         <span>Open full size ↗</span>
       </a>
       <figcaption>Companion for Windows · Example settings and battery data</figcaption>
     </figure>
     <div>
       <p><strong>Bluetooth on Windows</strong> requires firmware v1.2. With your PC paired, unplug the left half and press <strong>Dot + X</strong>. For USB, connect the left half and press <strong>Dot + Z</strong>.</p>
-      <p>Press <strong>Dot + U</strong> to unlock editing, then choose <strong>Edit keymap &rarr; Read keyboard</strong>.</p>
+      <p>Choose <strong>Edit keymap &rarr; Read keyboard</strong>. If the keyboard is locked, an animation shows you how to hold <strong>Dot</strong> and tap <strong>U</strong>. The read resumes automatically.</p>
+      <details><summary>Using a XIAO receiver</summary>
+        <p>Connect the receiver over USB. Under <strong>Battery &amp; radio</strong>, choose Balanced, Performance or Endurance. Leave Companion open or minimized to compare seven days of battery use by mode. The graph shows the past 24 hours.</p>
+        <p>On Windows, choose <strong>Device &rarr; App profiles</strong> to change up to five keys for a particular app. You can set up four profiles. Switching stops when you quit Companion.</p>
+      </details>
       <p>When you change the lighting or sleep timer, Companion waits three seconds and reads the settings back. <strong>Verified on keyboard</strong> means they match.</p>
       <details><summary>Macros, combos and tap timing</summary>
         <dl class="actions">
@@ -138,7 +153,7 @@
       <details><summary>Backups and profiles</summary>
         <p>Companion backs up your current layout before it writes a new one. To keep a copy on your computer, export your layout, actions and lighting as separate files.</p>
       </details>
-      <a class="line" href="https://github.com/Arlandw/MiaoBreak/blob/v1.2/companion/README.md">Companion manual ↗</a>
+      <a class="line" href="https://github.com/Arlandw/MiaoBreak/blob/companion-v0.7.0/companion/README.md">Companion manual ↗</a>
     </div>
   </section>
   <figure class="scene">

@@ -8,6 +8,9 @@
 #include <zmk/studio/core.h>
 #include <zmk/events/battery_state_changed.h>
 #include "companion.h"
+#ifdef HATSU_SLOT_STATUS
+#include "receiver.h"
+#endif
 #ifdef HATSU_WIRELESS
 #include <zmk/endpoints.h>
 #endif
@@ -23,6 +26,9 @@ static const uint8_t descriptor[] = {
     0x06, 0x53, 0xff, 0x09, 0x01, 0xa1, 0x01, // FF53:01 application
     0x85, 0x01, 0x09, 0x02, 0x15, 0x00, 0x26, 0xff, 0x00,
     0x75, 0x08, 0x95, 0x0f, 0xb1, 0x02,
+#ifdef HATSU_SLOT_STATUS
+    0x85, 0x05, 0x09, 0x06, 0x95, 0x0f, 0xb1, 0x02,
+#endif
 #ifdef HATSU_DIAGNOSTICS
     0x85, 0x02, 0x09, 0x03, 0x95, 0x0f, 0xb1, 0x02,
 #ifdef HATSU_RADIO
@@ -35,6 +41,17 @@ static const uint8_t descriptor[] = {
     0xc0,
 };
 
+#ifdef HATSU_SLOT_STATUS
+#include "receiver_battery.h"
+static atomic_t slots[2] = {ATOMIC_INIT(HATSU_OFFLINE), ATOMIC_INIT(HATSU_OFFLINE)};
+void hatsu_slot_update(int slot, int level) {
+    if (slot >= 0 && slot < 2) {
+        if (level == HATSU_OFFLINE || level == HATSU_WAITING)
+            hatsu_rx_link(slot, level != HATSU_OFFLINE);
+        atomic_set(&slots[slot], level);
+    }
+}
+#else
 static atomic_t remote_level = ATOMIC_INIT(255);
 #ifdef CONFIG_SHIELD_HATSU_RECEIVER
 static atomic_t second_level = ATOMIC_INIT(255);
@@ -54,6 +71,7 @@ static int battery_event(const zmk_event_t *ev) {
 }
 ZMK_LISTENER(hatsu_remote_battery, battery_event);
 ZMK_SUBSCRIPTION(hatsu_remote_battery, zmk_peripheral_battery_state_changed);
+#endif
 
 static bool unlocked(void) {
     return zmk_studio_core_get_lock_state() == ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED;
@@ -64,7 +82,11 @@ static void status_report(uint8_t *reply) {
     uint32_t status = hatsu_status_word();
     sys_put_le32(hatsu_preferences(), reply + 4);
     reply[8] = hatsu_sleep_choice();
-#ifdef CONFIG_SHIELD_HATSU_RECEIVER
+#ifdef HATSU_SLOT_STATUS
+    if (!hatsu_slot_report(reply + 9, atomic_get(&slots[0]), atomic_get(&slots[1]))) {
+        status &= ~BIT(31);
+    }
+#elif defined(CONFIG_SHIELD_HATSU_RECEIVER)
     reply[9] = status & BIT(31) ? atomic_get(&remote_level) : 255;
     reply[10] = status & BIT(31) ? atomic_get(&second_level) : 255;
 #else
@@ -72,6 +94,9 @@ static void status_report(uint8_t *reply) {
     reply[10] = status & BIT(31) ? atomic_get(&remote_level) : 255;
 #endif
     reply[11] = (unlocked() ? 1 : 0) | (status & BIT(31) ? 2 : 0);
+#ifdef HATSU_SLOT_STATUS
+    reply[11] |= BIT(5);
+#endif
 #ifdef HATSU_ACTIONS
     reply[11] |= BIT(3);
 #endif
@@ -90,6 +115,14 @@ static void status_report(uint8_t *reply) {
 static int report(const struct device *dev, struct usb_setup_packet *setup, int32_t *len,
                   uint8_t **data) {
     static uint8_t reply[16];
+#ifdef HATSU_SLOT_STATUS
+    if (setup->wValue == 0x0305 && setup->wLength >= 16) {
+        hatsu_rx_report(reply);
+        *data = reply;
+        *len = sizeof(reply);
+        return 0;
+    }
+#endif
 #ifdef HATSU_ACTIONS
 #ifdef HATSU_WIRELESS
     if (setup->wValue == 0x0304 && zmk_endpoint_get_selected().transport != ZMK_TRANSPORT_USB)
@@ -160,11 +193,19 @@ int hatsu_wireless_write(uint8_t id, const uint8_t *p) {
 
 static int configure(const struct device *dev, struct usb_setup_packet *setup, int32_t *len,
                      uint8_t **data) {
+#ifdef HATSU_SLOT_STATUS
+    if (setup->wValue == 0x0305 && *len == 16 && setup->wLength == 16)
+        return hatsu_rx_set(*data, unlocked(), hatsu_status_word() & BIT(31));
+#endif
 #ifdef HATSU_WIRELESS
     if (zmk_endpoint_get_selected().transport != ZMK_TRANSPORT_USB) return -EACCES;
 #endif
 #ifdef CONFIG_SHIELD_HATSU_RECEIVER
-    if (!(hatsu_status_word() & BIT(31))) {
+    if (!(hatsu_status_word() & BIT(31))
+#ifdef HATSU_SLOT_STATUS
+        || atomic_get(&slots[0]) == HATSU_OFFLINE || atomic_get(&slots[1]) == HATSU_OFFLINE
+#endif
+    ) {
         return -EAGAIN;
     }
 #endif

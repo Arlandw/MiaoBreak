@@ -1,21 +1,30 @@
 # MiaoBreak · Full ZMK on the Hatsu
 
-**Direct Wireless v1.2** lets you edit all 52 keys on the Angry Miao Hatsu over Bluetooth from a paired Windows PC. Save a remap, try it immediately and close Companion. The keyboard runs your layout, macros, combos and tap dances on its own.
+MiaoBreak brings ZMK to the 52-key Angry Miao Hatsu. Plug the left half into your computer, pair it over Bluetooth or use a dedicated USB receiver. Your layout, macros, combos and tap dances work with Companion closed.
 
 ![Hatsu split keyboard with graphite shells and mint light bars](site/hatsu.svg)
 
-**[Download v1.2](https://github.com/Arlandw/MiaoBreak/releases/download/v1.2/hatsu-v1.2.zip)** · [Companion for Windows](https://github.com/Arlandw/MiaoBreak/releases/download/v1.2/Hatsu-Companion-0.6.1-Windows-x86_64.zip) · [Experimental Linux package](https://github.com/Arlandw/MiaoBreak/releases/download/v1.2/Hatsu-Companion-0.6.1-Linux-x86_64.tar.gz) · [Release notes and checksums](https://github.com/Arlandw/MiaoBreak/releases/tag/v1.2)
+**[First installation](https://www.miaobreak.com/docs/install-guide.html)** · [Companion for Windows](https://github.com/Arlandw/MiaoBreak/releases/download/companion-v0.7.0/Hatsu-Companion-0.7.0-Windows-x86_64.zip) · [Experimental Linux package](https://github.com/Arlandw/MiaoBreak/releases/download/companion-v0.7.0/Hatsu-Companion-0.7.0-Linux-x86_64.tar.gz) · [Release notes and checksums](https://github.com/Arlandw/MiaoBreak/releases/tag/companion-v0.7.0)
 
-This release is for keyboards already running ZMK with the Angry Miao UF2 bootloader. The left half handles USB, Bluetooth and ZMK Studio. The right half connects wirelessly to the left.
+## Choose your firmware
+
+For a factory Hatsu, start with the installation guide above. Conversion requires opening both halves and permanently erases the factory firmware. The following downloads are for Hatsu keyboards already running ZMK with the Angry Miao UF2 bootloader.
+
+* **[Direct v1.2](https://github.com/Arlandw/MiaoBreak/releases/download/v1.2/hatsu-v1.2.zip)** is the standard setup. The right half connects to the left. Use USB or switch between three Bluetooth hosts. If you already run v1.2, install Companion 0.7.0 without reflashing.
+* **[USB receiver v1.0](https://github.com/Arlandw/MiaoBreak/releases/download/companion-v0.7.0/hatsu-receiver-v1.0.zip)** is optional. Both halves connect wirelessly to a Seeed Studio XIAO nRF52840. The XIAO plugs into your computer and owns the layout. Switching from Direct v1.2 requires all three files. Read the [receiver installation and rollback guide](firmware/releases/receiver-v1.0/README.md) first.
 
 **Already on v1.1?** Update only the left half over USB. In Windows Companion choose **Recovery → Update firmware → Wireless / v1.2**. From v1.0, update the right to v1.1 first. See the [update and recovery guide](firmware/releases/v1.2/README.md). The [v1.1 downloads](https://github.com/Arlandw/MiaoBreak/releases/tag/v1.1) remain available.
 
 > [!WARNING]
 > The scripts in `flashing/` erase the controller. Keep them away from a working ZMK installation.
 
-## Hatsu Companion 0.6.1
+## Hatsu Companion 0.7.0
 
-On Windows, unplug left USB, tap **Dot + X** to use the paired Bluetooth connection and **Dot + U** to unlock. Choose **Edit keymap → Read keyboard**. Drag keys to swap them, review the edits and apply. For USB, connect the left half and select **Dot + Z** before unlocking. [ZMK Studio](https://zmk.studio/) still works over USB.
+Choose **Edit keymap → Read keyboard**. The animated unlock guide shows where to hold Dot and tap U. Try the optional home row modifiers in the editor, then review the changes before saving.
+
+With the XIAO, open **Battery & radio** to choose Balanced, Performance or Endurance. Leave Companion open or minimized to compare seven days of measured discharge for each slot. **App profiles** on Windows lets you remap up to five keys in each of four profiles while Companion runs.
+
+With Direct v1.2 on Windows, unplug left USB and tap **Dot + X** to use the paired Bluetooth connection. For USB, connect the left half and select **Dot + Z**. The receiver connects over USB only. [ZMK Studio](https://zmk.studio/) still works over USB.
 
 **Apply to Hatsu** starts a three-second countdown for lighting and sleep. Companion reads the profile again from the same keyboard before displaying **Verified on keyboard**. Windows supports both transports. Linux is experimental and USB-only. macOS is source-only with USB.
 
@@ -35,7 +44,7 @@ Assign macros and dances to keys after saving the slots. Export your actions sep
 
 ## Using the keyboard
 
-Open [index.html](index.html) in a browser from a local checkout to switch between the Base, Function and Dot layouts, search shortcuts and inspect the receiver designs. The site needs no build step or server.
+Open [index.html](index.html) in a browser to switch between the Base, Function and Dot layouts and search shortcuts. The following controls are for Direct firmware.
 
 | Control | Action |
 | --- | --- |

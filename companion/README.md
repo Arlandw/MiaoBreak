@@ -1,4 +1,59 @@
-# Hatsu Companion 0.6.1
+# Hatsu Companion 0.7.0
+
+Companion works with the left half in Direct mode or with a XIAO USB receiver.
+If you already use Direct v1.2, you can update the app without flashing the keyboard.
+Connect only the controller you want to edit and close any ZMK Studio tab.
+
+* **Unlock Hatsu** shows the key sequence when the keyboard is locked. Hold Dot
+  on the left thumb cluster, tap U and release both keys. The guide closes when
+  the controller confirms the unlock. A waiting read resumes automatically.
+  For changes, review your draft and click the save or apply button again.
+  Cancel keeps your draft. With reduced motion enabled, numbered keys show the order.
+* **Battery & radio** records on this computer while Companion is open or
+  minimized, even with the panel closed. Quitting stops logging. Slots follow
+  pairing order. The 24-hour graph includes older readings with no known mode.
+  Each receiver has a separate SQLite file under the local app data folder.
+* **By mode** shows seven days of battery use for each slot. Only intervals
+  where the link matches the requested mode count. The comparison adds up
+  measured time and percentage points lost across sessions. It skips mode
+  transitions, reconnects, missing levels, gaps of 65 seconds or more and
+  rising levels. Current drain uses just the latest continuous stretch.
+  Rates appear after 30 measured minutes and a two-point drop. For a fair
+  comparison, use battery power. The receiver can't tell when a charger is
+  holding a battery steady. No automatic mode changes are made.
+* Disconnect counts include normal sleep. The counters restart on power loss
+  and wrap after 255.
+* **Radio mode** requires both halves awake and Dot + U. Balanced starts at a
+  7.5 ms connection interval with 30 events of peripheral latency. Performance
+  requests 7.5 ms and zero skipped events. Endurance requests 30 ms and nine events.
+  The displayed measurements can take several seconds to settle. These are link
+  parameters, not end-to-end typing latency. Replugging restores Balanced.
+* **Device → App profiles** on Windows stores rules on this PC. Map up to five
+  plain base keys per profile. Home row mods and other hold-tap bindings keep their
+  normal behavior. Save and start after Dot + U. Only uploaded slots
+  can be selected after Studio locks. Closing the dialog keeps switching active.
+  Stop switching or quit Companion to return to the default map. If Companion
+  stops responding, the active overlay expires in three seconds. A brief USB
+  error during selection gets one retry with the current foreground app.
+  A key already
+  down retains its original release behavior. After a receiver restart, unlock
+  and start again. Test with a blank document before relying on shortcuts.
+* **Edit keymap** offers additional typing behaviors. Inspect the draft before
+  applying. The home-row preset is optional and changes how overlapping presses behave.
+
+## Using a USB receiver
+
+Connect the XIAO by USB and disconnect the left half's USB data cable while editing.
+The receiver stores its own layout and actions. It does not import settings from the left half.
+Wake both satellites and press Dot + U before editing. Battery slots follow pairing order.
+The receiver uses USB for Companion and Studio. Bluetooth editing, voltage history and the
+firmware updater are available only in Direct mode. The earlier two-port XIAO preview
+does not support live actions or automatic Studio port selection.
+
+If the radio report is unavailable, Companion still shows the base battery
+and connection information. Radio mode changes require a confirmed readback.
+For receiver recovery, double-press the physical reset button on the XIAO.
+The keyboard's local bootloader shortcuts are for the keyboard halves only.
 
 ## Wireless Direct on Windows
 
@@ -124,4 +179,4 @@ On macOS or Linux use a native Python 3.11 or 3.12 interpreter. Build on the tar
     python -m pip install -r companion/requirements.txt
     bash companion/build-unix.sh
 
-The build runs unit tests and a packaged UI self-test. The Unix build writes an archive and checksum under `companion/dist/0.6.1/`. Verify the downloaded archive from that directory using `shasum -a 256 -c *.zip.sha256` on macOS or `sha256sum -c *.tar.gz.sha256` on Linux. No bootloader drive or keyboard is needed for the self-test.
+The build runs unit tests and a packaged UI self-test. The Unix build writes an archive and checksum under `companion/dist/0.7.0/`. Verify the local archive from that directory using `shasum -a 256 -c *.zip.sha256` on macOS or `sha256sum -c *.tar.gz.sha256` on Linux. No bootloader drive or keyboard is needed for the self-test.

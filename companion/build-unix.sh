@@ -2,7 +2,7 @@
 # Run from an environment containing the pinned requirements. Build natively.
 set -euo pipefail
 cd "$(dirname "$0")"
-version=0.6.1
+version=0.7.0
 os=$(uname -s)
 arch=$(uname -m)
 out="${HATSU_OUTPUT:-$PWD/dist/$version}"
@@ -35,8 +35,9 @@ if [[ "$os" == Darwin ]]; then
     app="$work/dist/Hatsu.app"
     # Keep the bundle version aligned with Companion.
     plist="$app/Contents/Info.plist"
-    /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${version%%-*}" \
-        -c "Add :CFBundleVersion string ${version%%-*}" "$plist"
+    for field in CFBundleVersion CFBundleShortVersionString; do
+        plutil -replace "$field" -string "$version" "$plist"
+    done
     codesign --force --sign - "$app"
     "$app/Contents/MacOS/Hatsu" --self-test
     codesign --verify --deep --strict "$app"

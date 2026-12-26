@@ -41,6 +41,13 @@ DIRECT = "Hatsu Left"
 RECEIVER = "Hatsu Receiver"
 
 
+class UnlockRequired(ValueError):
+    """The controller rejected a preflight check before any write was attempted."""
+    def __init__(self, name, port=None, path=None):
+        super().__init__("Unlock Hatsu with Dot + U.")
+        self.endpoint = (name, port, path)
+
+
 def controller(*, usb_only=False):
     devices = [d for d in hid.enumerate(VID, PID)
                if d["product_string"] in (DIRECT, RECEIVER)
@@ -49,8 +56,6 @@ def controller(*, usb_only=False):
     ids = {d["serial_number"].upper() for d in devices if d["serial_number"]}
     if len(products) > 1 or len(ids) > 1:
         raise ValueError("Connect one Hatsu at a time.")
-    if RECEIVER in products:
-        return None, None, None
     if not products and sys.platform == "win32" and not usb_only:
         endpoint = wireless.discover()
         if endpoint:
@@ -81,6 +86,47 @@ def studio_port(name):
     return Serial(name, 115200, timeout=0.1, write_timeout=1)
 
 
+RX_MAGIC = b"\x05HX\x01"
+
+
+def radio_status(raw):
+    if (len(raw) != 16 or raw[:4] != RX_MAGIC or raw[4] > 2 or raw[5] > 4 or
+            raw[6] > 15 or raw[7] > 3 or raw[15]):
+        raise ValueError("Unexpected receiver status.")
+    links = tuple(bool(raw[7] & bit) for bit in (1, 2))
+    measured = [links[i] and 6 <= raw[8+i] < 255 for i in range(2)]
+    return dict(mode=raw[4], active=raw[5], approved=raw[6], links=links,
+                intervals=tuple(raw[8+i] * 1.25 if measured[i] else None for i in range(2)),
+                latencies=tuple(raw[10+i] if measured[i] and raw[10+i] != 255 else None for i in range(2)),
+                disconnects=tuple(raw[12:14]), retries=raw[14])
+
+
+def set_performance(vendor, mode):
+    if type(mode) is not int or mode not in range(3):
+        raise ValueError("Unknown radio mode.")
+    name, _, current = controller(usb_only=True)
+    if name != RECEIVER or current != vendor or not vendor:
+        raise ValueError("Reconnect the original receiver.")
+    with_handle = feature_device(vendor)
+    try:
+        with_handle.open_path(vendor)
+        raw = bytes(with_handle.get_feature_report(1, 16))
+        state = decode(raw)
+        if not raw[11] & 32 or not state["split"]:
+            raise ValueError("Use updated receiver firmware, wake both halves and press Dot + U.")
+        if not state["unlocked"]:
+            raise UnlockRequired(RECEIVER, path=vendor)
+        packet = RX_MAGIC + bytes([1, mode]) + bytes(10)
+        if with_handle.send_feature_report(packet) != len(packet):
+            raise IOError("Incomplete receiver command.")
+    finally:
+        with_handle.close()
+    state = exchange(vendor)
+    if state.get("radio", {}).get("mode") != mode:
+        raise IOError("Receiver did not confirm the requested mode.")
+    return state
+
+
 def exchange(path, profile=None, diagnostics=False):
     dev = feature_device(path)
     try:
@@ -90,10 +136,11 @@ def exchange(path, profile=None, diagnostics=False):
             if sys.platform == "linux":
                 raise OSError("Cannot open Hatsu HID. Install the Hatsu udev rule and reconnect USB.") from exc
             raise
-        state = decode(bytes(dev.get_feature_report(1, 16)))
+        raw = bytes(dev.get_feature_report(1, 16))
+        state = decode(raw)
         if profile is not None:
             if not state["unlocked"]:
-                raise ValueError("Hold Dot and tap U to unlock, then apply again.")
+                raise UnlockRequired(None, path=path)
             if not state["split"]:
                 raise ValueError("Wake both halves before applying.")
             packet = MAGIC + struct.pack("<IB7x", *validate(*profile))
@@ -102,6 +149,12 @@ def exchange(path, profile=None, diagnostics=False):
             state = decode(bytes(dev.get_feature_report(1, 16)))
             if state["profile"] != profile:
                 raise IOError("Settings could not be confirmed.")
+        if raw[11] & 32:
+            # An older receiver or an interrupted optional read must not hide report 1.
+            try:
+                state["radio"] = radio_status(bytes(dev.get_feature_report(5, 16)))
+            except (OSError, ValueError, TypeError):
+                state["radio_error"] = True
         if diagnostics:
             state["source"] = sha256(path).hexdigest()[:16]
             if state["diagnostics"]:
@@ -290,6 +343,19 @@ def studio(port_name, expected=DIRECT):
         return Session(port).snapshot(expected)
 
 
+def read_layout(expected=None):
+    endpoint = controller()
+    name, port, path = endpoint
+    if expected and endpoint != expected:
+        raise ValueError("Controller changed. Read the keyboard again.")
+    if not port:
+        raise ValueError("Connect Hatsu Left or the receiver and close ZMK Studio.")
+    result = studio(port, name)
+    if result is None:
+        raise UnlockRequired(name, port, path)
+    return result
+
+
 def apply_layout(port_name, original, draft, backup):
     from keymap import changes, validate
     validate(original, draft)
@@ -301,7 +367,7 @@ def apply_layout(port_name, original, draft, backup):
         session = Session(port)
         current = session.snapshot(original["controller"])
         if current is None:
-            raise ValueError("Unlock with Dot + U and apply again.")
+            raise UnlockRequired(original["controller"], port_name)
         if current != original:
             raise ValueError("Keyboard or layout changed. Export the draft and read again.")
         if session.query(5, 3) != 0:

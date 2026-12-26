@@ -1,5 +1,14 @@
 # Hatsu firmware
 
+## Optional USB receiver v1.0
+
+Use the [three-file receiver kit and setup guide](releases/receiver-v1.0/README.md)
+for an existing Direct v1.2 pair and a Seeed Studio XIAO nRF52840. The receiver
+owns the layout and connects to the computer over USB. Run
+`python -B firmware/releases/receiver-v1.0/check.py` to check the files offline.
+In the pinned west workspace run `bash "$src/build-dongle.sh"` to build and
+verify all three applications. The build output directory is `dongle-preview`.
+
 ## Direct Wireless v1.2
 
 See the [v1.2 files and upgrade guide](releases/v1.2/README.md). Build the radio pair as below, then run `bash "$src/build-actions.sh" --wireless` in the pinned west workspace. The output in `wireless-pair` uses the v1.1 right. Run `python -B firmware/tests/wireless_host.py` in the Linux Companion environment to test the transport against the Companion client.

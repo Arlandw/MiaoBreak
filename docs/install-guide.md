@@ -276,7 +276,7 @@ Follow this exact order so both halves pair cleanly on the first boot:
 
 Now that both halves have the `AM_HATSU` UF2 bootloader installed, **never run `flash.bat` / `flash.sh` again** and never open the case for firmware updates.
 
-[Follow the USB update walkthrough](https://www.miaobreak.com/docs/install-guide.html#part7). On Windows, [download Companion](https://github.com/Arlandw/MiaoBreak/releases/download/v1.2/Hatsu-Companion-0.6.1-Windows-x86_64.zip), extract the whole ZIP and open `Hatsu.exe` beside its `_internal` folder. Close ZMK Studio and choose **Recovery → Update firmware**.
+[Follow the USB update walkthrough](https://www.miaobreak.com/docs/install-guide.html#part7). On Windows, [download Companion](https://github.com/Arlandw/MiaoBreak/releases/download/companion-v0.7.0/Hatsu-Companion-0.7.0-Windows-x86_64.zip), extract the whole ZIP and open `Hatsu.exe` beside its `_internal` folder. Close ZMK Studio and choose **Recovery → Update firmware**.
 
 - **v1.2** — Skip matching applications.
 - **v1.1 or RC1** — Update only Left. Select **Wireless / v1.2**. Connect Left by USB, hold left Dot + Esc for three seconds and release.

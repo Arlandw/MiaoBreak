@@ -7,6 +7,8 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QFileDialog, QFrame, QGridLay
                                QHBoxLayout, QLineEdit, QMessageBox, QSpinBox,
                                QStackedWidget, QVBoxLayout)
 import actions
+import device
+import unlock
 from board import KEYS
 from firmware_dialog import button, label
 from motion import SegmentedBar
@@ -93,7 +95,7 @@ class ActionsDialog(QDialog):
         grid.addWidget(button("Reset to 200 ms",self.reset_timing),3,0,1,2)
         grid.addWidget(label("Host pairing keeps its three-second hold."),3,2)
         foot = line(root)
-        self.status = label("Read first to edit onboard settings. Direct Actions firmware is required to save.")
+        self.status = label("Read the current actions before editing. Wake both halves to save.")
         foot.addWidget(self.status,1)
         foot.addWidget(button("Close",self.reject))
         self.apply = button("Save actions",self.save,"action")
@@ -229,7 +231,7 @@ class ActionsDialog(QDialog):
             for name,title in (("mt","Mod-Tap"),("lt","Layer-Tap")):
                 if old[name]!=new[name]:
                     changes.append(f"{title} {new[name]} ms")
-            if QMessageBox.question(self,"Save to Hatsu Left?",
+            if QMessageBox.question(self,"Save actions to the connected controller?",
                 "Replace these onboard settings?\n\n"+", ".join(changes)+
                 "\n\nRelease all keys before saving. Key assignments stay unchanged.",
                 QMessageBox.Save | QMessageBox.Cancel,QMessageBox.Cancel)==QMessageBox.Save:
@@ -237,11 +239,12 @@ class ActionsDialog(QDialog):
         except Exception as exc:
             self.status.setText(str(exc))
 
-    def run(self,*args):
+    def run(self,*args,retry_path=None):
         self.saving = bool(args)
+        self.retrying = retry_path is not None
         self.setEnabled(False)
         self.status.setText("Verifying onboard settings…")
-        self.job = self.pool.submit(actions.exchange,*args,expected=self.endpoint if args else None,with_path=True)
+        self.job = self.pool.submit(actions.exchange,*args,expected=self.endpoint if args else retry_path,with_path=True)
         self.timer.start(50)
 
     def finish(self):
@@ -258,6 +261,15 @@ class ActionsDialog(QDialog):
             self.status.setText("Older firmware. Tap left Dot + W to activate these settings." if pending else
                                 "Saved and verified. Changes are active now." if self.saving else
                                 "Read complete. These settings are active.")
+        except device.UnlockRequired as exc:
+            if self.retrying:
+                self.status.setText("Still locked. Check your output and read again.")
+            elif not unlock.guide(self, exc.endpoint):
+                self.status.setText("Unlock canceled. Your draft is unchanged.")
+            elif self.saving:
+                self.status.setText("Unlocked. Review your actions and save again.")
+            else:
+                self.run(retry_path=exc.endpoint[2])
         except actions.ActionsBusy as exc:
             self.status.setText(str(exc))
         except Exception as exc:

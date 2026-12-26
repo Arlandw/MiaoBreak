@@ -154,9 +154,9 @@ def transfer(dev, previous=None, draft=None):
 
 
 def exchange(previous=None,draft=None,*,expected=None,with_path=False):
-    name,_,path = device.controller()
-    if name != device.DIRECT or not path:
-        raise ValueError("Connect Hatsu Left over USB or select this paired PC with Dot + X.")
+    name,port,path = device.controller()
+    if name not in (device.DIRECT, device.RECEIVER) or not path:
+        raise ValueError("Connect the receiver or Hatsu Left by USB, or select this paired PC with Dot + X.")
     if expected is not None and path != expected:
         raise ValueError("Controller or connection changed. Read actions again.")
     dev = device.feature_device(path)
@@ -165,10 +165,10 @@ def exchange(previous=None,draft=None,*,expected=None,with_path=False):
         raw = bytes(dev.get_feature_report(1,16))
         state = device.decode(raw)
         if not raw[11] & 8:
-            raise ValueError("This left half needs Direct Actions firmware. You can still export a profile.")
+            raise ValueError(f"{name} needs firmware with live actions. You can still export a profile.")
         if not state["unlocked"]:
-            raise ValueError("Press Dot + U to unlock, then try again.")
-        if draft is not None and not state["split"]:
+            raise device.UnlockRequired(name, port, path)
+        if (draft is not None or name == device.RECEIVER) and not state["split"]:
             raise ValueError("Wake both halves before saving.")
         result = transfer(dev,previous,draft)
         return (*result,path) if with_path else result
